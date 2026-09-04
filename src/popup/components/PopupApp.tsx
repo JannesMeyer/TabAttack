@@ -23,11 +23,11 @@ export function PopupApp() {
 		addEventListener('focus', focus, { once: true });
 		// On the new tab page we don't want clicking into the page to cause focus changes.
 		// Only "autofocus" or keyboard navigation should cause the focus to change.
-		addEventListener('mousedown', cleanup, { once: true });
-		return cleanup;
-		function cleanup() {
+		addEventListener('mousedown', idempotentCleanup, { once: true });
+		return idempotentCleanup;
+		function idempotentCleanup() {
 			removeEventListener('focus', focus);
-			removeEventListener('mousedown', cleanup);
+			removeEventListener('mousedown', idempotentCleanup);
 		}
 	}, []);
 
