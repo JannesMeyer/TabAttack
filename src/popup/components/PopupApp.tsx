@@ -6,11 +6,22 @@ import { useGlobalShortcut } from '../../lib/useGlobalShortcut';
 import { actionType } from '../popup';
 import { ScrollToActive } from './ScrollToActive';
 import { SearchResults } from './SearchResults';
+import { TabContextMenuProvider, useTabContextMenu } from './TabContextMenuContext';
+import { TabOverlayMenu } from './TabOverlayMenu';
 import { Window } from './Window';
 
 export function PopupApp() {
+	return (
+		<TabContextMenuProvider>
+			<PopupAppContent />
+		</TabContextMenuProvider>
+	);
+}
+
+function PopupAppContent() {
 	const store = useTabStore();
 	const { initialWindowId, windows } = useSnapshot(store.state);
+	const { target, openContextMenu, closeContextMenu } = useTabContextMenu();
 	const [searchQuery, setSearchQuery] = React.useState('');
 
 	// Autofocus the active tab
@@ -33,6 +44,9 @@ export function PopupApp() {
 
 	// Keyboard focus navigation
 	useGlobalShortcut((k, ev) => {
+		if (target != null) {
+			return;
+		}
 		// Prevent browser dialogs for shortcuts that might be used to open the popup in the first place
 		if (actionType === 'popup' && (ev.ctrlKey || ev.metaKey) && (k === 'p' || k === 's')) {
 			focusTab(1);
@@ -48,11 +62,20 @@ export function PopupApp() {
 		if (k === 'ArrowUp' || (!interactive || ctrlKey) && k === 'k') {
 			return focusTab(-1);
 		}
-		if ((!interactive && k === 'ArrowRight') || (!interactive || ctrlKey) && k === 'l') {
+		if ((!interactive && (k === 'ArrowRight' || k === ' ')) || (!interactive || ctrlKey) && k === 'l') {
 			const tab = getFocusedTab();
 			if (tab) {
-				tab.click();
-				return true;
+				const tabId = asNumber(getData(tab)?.tab);
+				const windowId = asNumber(getData(tab)?.window);
+				if (tabId != null && windowId != null) {
+					const rect = tab.getBoundingClientRect();
+					openContextMenu({
+						tabId,
+						windowId,
+						anchorY: rect.top,
+					});
+					return true;
+				}
 			}
 			return;
 		}
@@ -117,6 +140,13 @@ export function PopupApp() {
 					? <SearchResults windows={sortedWindows} query={searchQuery} />
 					: <Window id={initialWindowId ?? -1} />}
 			</DndProvider>
+			<TabOverlayMenu
+				isOpen={target != null}
+				tabId={target?.tabId}
+				windowId={target?.windowId}
+				anchorY={target?.anchorY}
+				onClose={closeContextMenu}
+			/>
 		</>
 	);
 }

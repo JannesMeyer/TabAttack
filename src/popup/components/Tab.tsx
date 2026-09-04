@@ -9,6 +9,7 @@ import { calculateDropIndex } from '../util/calculateDropIndex';
 import { AudibleIcon } from './icons/AudibleIcon';
 import { MutedIcon } from './icons/MutedIcon';
 import { WindowIcon } from './icons/WindowIcon';
+import { useTabContextMenu } from './TabContextMenuContext';
 import { TabIcon } from './TabIcon';
 
 const self = location.href;
@@ -24,6 +25,7 @@ type Props = {
 export { d as Tab };
 const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, index, helpText, matchIndices: indices }: Props) {
 	const store = useTabStore();
+	const { openContextMenu } = useTabContextMenu();
 	const snap = useSnapshot(store.state);
 	const tab = snap.tabs.get(tabId);
 	const dndDisabled = index == null;
@@ -146,6 +148,20 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 						chrome.tabs.remove(tabId);
 					}
 				}
+			}}
+			onContextMenu={(ev) => {
+				ev.preventDefault();
+				if (!isSelected) {
+					store.clearSelection();
+					store.state.selectedTabIds.add(tabId);
+					store.state.lastSelectedTabId = tabId;
+				}
+				const rect = ev.currentTarget.getBoundingClientRect();
+				openContextMenu({
+					tabId,
+					windowId,
+					anchorY: rect.top,
+				});
 			}}
 			href={tab.url}
 			className={cx('tab', {
