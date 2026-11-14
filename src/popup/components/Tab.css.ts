@@ -15,7 +15,13 @@ export const audible = style({});
 
 export const audibleToggle = style({ display: 'flex' });
 
-export const helpText = style({ opacity: 0.5 });
+globalStyle(`button.${tab}`, {
+	width: '100%',
+	backgroundColor: 'transparent',
+	border: 0,
+	color: 'inherit',
+	font: 'inherit',
+});
 
 globalStyle(`.${tab} > *`, {
 	pointerEvents: 'none',

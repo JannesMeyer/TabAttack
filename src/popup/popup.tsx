@@ -7,6 +7,10 @@ import { type ActionType, Theme } from '../lib/Theme';
 import { PopupApp } from './components/PopupApp';
 import * as styles from './popup.css';
 
+import { toggleTabSelection } from './tabSelection';
+
+chrome.tabs.onRemoved.addListener(tabId => toggleTabSelection(tabId, false));
+
 export const actionType = new URLSearchParams(location.search).get('t') as ActionType || 'default';
 
 const html = document.documentElement;

@@ -3,11 +3,9 @@ import { useCallback } from 'react';
 import { useDndManager } from './DndContext';
 
 export interface UseDraggableOptions {
-	id: number;
 	windowId: number;
 	url?: string;
 	disabled?: boolean;
-	isSelected?: boolean;
 	getDragTabIds: () => number[];
 	onDragStart?: (tabIds: number[]) => void;
 	onTearOff?: (tabIds: number[]) => void;
@@ -34,19 +32,13 @@ export function useDraggable({
 		const tabIds = getDragTabIds();
 		onDragStartCallback?.(tabIds);
 
-		manager.startDrag({
-			tabIds,
-			windowId,
-			url,
-			dataTransfer: ev.dataTransfer,
-			currentTarget: ev.currentTarget,
-		});
+		manager.startDrag(ev, { tabIds, sourceWindowId: windowId }, url);
 	}, [disabled, getDragTabIds, onDragStartCallback, manager, windowId, url]);
 
 	const handleDragEnd = useCallback((ev: React.DragEvent<HTMLElement>) => {
 		if (disabled) return;
 		const isCancelled = ev.dataTransfer.dropEffect === 'none';
-		manager.handleDragEnd(isCancelled);
+		manager.endDrag();
 
 		if (isCancelled && visualViewport && onTearOff) {
 			const { clientX: x, clientY: y } = ev;

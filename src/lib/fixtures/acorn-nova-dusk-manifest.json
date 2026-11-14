@@ -1,0 +1,104 @@
+{
+  "manifest_version": 3,
+  "name": "Dusk",
+  "version": "1.1",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "nova-dusk@mozilla.org"
+    }
+  },
+  "theme": {
+    "colors": {
+      "frame": "#F5ECFF",
+      "frame_inactive": "#E1D8EB",
+      "toolbar": "#FFFFFF66",
+      "toolbar_text": "#161423",
+      "icons": "#3E2976",
+      "icons_attention": "#9871FF",
+      "toolbar_top_separator": "#00000000",
+      "toolbar_bottom_separator": "#D4C1FF",
+      "toolbar_vertical_separator": "#EADDFF",
+      "tab_selected": "#FFFFFF",
+      "tab_text": "#161423",
+      "tab_background_text": "#161423",
+      "tab_line": "#B89CFF",
+      "tab_loading": "#B89CFF",
+      "tab_background_separator": "#00000029",
+      "toolbar_field": "#FFFFFF",
+      "toolbar_field_text": "#161423",
+      "toolbar_field_border": "#00000024",
+      "toolbar_field_focus": "#FFFFFF",
+      "toolbar_field_text_focus": "#161423",
+      "popup_highlight": "#9871FF",
+      "popup_highlight_text": "#FFFFFF",
+      "sidebar": "#FFFFFF",
+      "sidebar_text": "#161423",
+      "sidebar_border": "#D4C1FF",
+      "button_background_hover": "#764EDD40",
+      "button_background_active": "#764EDD73",
+      "ntp_background": "#F5ECFF"
+    },
+    "images": {
+      "additional_backgrounds": [
+        {
+          "linear-gradient": "135deg, #F5ECFF 0%, #EADDFF 60%, #D4C1FF 100%"
+        }
+      ]
+    },
+    "properties": {
+      "additional_backgrounds_tiling": [
+        "no-repeat"
+      ],
+      "additional_backgrounds_size": [
+        "auto"
+      ],
+      "backgrounds_area": "window"
+    }
+  },
+  "dark_theme": {
+    "colors": {
+      "frame": "#161423",
+      "frame_inactive": "#090715",
+      "toolbar": "#00000033",
+      "toolbar_text": "#F5ECFF",
+      "icons": "#F5ECFF",
+      "icons_attention": "#B89CFF",
+      "toolbar_bottom_separator": "#5939A8",
+      "toolbar_vertical_separator": "#3E2976",
+      "tab_selected": "#161423",
+      "tab_text": "#F5ECFF",
+      "tab_background_text": "#F5ECFF",
+      "tab_line": "#5939A8",
+      "tab_loading": "#5939A8",
+      "toolbar_field": "#161423",
+      "toolbar_field_text": "#F5ECFF",
+      "toolbar_field_border": "#3E2976",
+      "toolbar_field_focus": "#272429",
+      "toolbar_field_text_focus": "#F5ECFF",
+      "popup_highlight": "#764EDD",
+      "popup_highlight_text": "#FFFFFF",
+      "sidebar": "#161423",
+      "sidebar_text": "#F5ECFF",
+      "sidebar_border": "#5939A8",
+      "button_background_hover": "#B89CFF66",
+      "button_background_active": "#B89CFF99",
+      "ntp_background": "#161423"
+    },
+    "images": {
+      "additional_backgrounds": [
+        {
+          "linear-gradient": "135deg, #3E2976 0%, #271C48 60%, #161423 100%"
+        }
+      ]
+    },
+    "properties": {
+      "additional_backgrounds_tiling": [
+        "no-repeat"
+      ],
+      "additional_backgrounds_size": [
+        "auto"
+      ],
+      "backgrounds_area": "window"
+    }
+  }
+}

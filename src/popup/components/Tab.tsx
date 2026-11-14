@@ -1,12 +1,14 @@
+import { clearSelection, selectTabRange, selection, toggleTabSelection } from '../tabSelection';
 import type { RangeTuple } from 'fuse.js';
 import * as React from 'react';
 import { useSnapshot } from 'valtio';
 import { cx } from '../../lib/cx';
-import { useDndManager, useDraggable, useDroppable } from '../../lib/dnd';
+import { useDraggable, useDroppable } from '../../lib/dnd';
 import { useTabStore } from '../../lib/TabStoreContext';
 import { actionType } from '../popup';
 import * as sharedStyles from '../popup.css';
-import { calculateDropIndex } from '../util/calculateDropIndex';
+import { dropTabs } from '../util/dropTabs';
+import { moveTabsToNewWindow } from '../util/moveTabsToNewWindow';
 import { AudibleIcon } from './icons/AudibleIcon';
 import { MutedIcon } from './icons/MutedIcon';
 import { WindowIcon } from './icons/WindowIcon';
@@ -20,19 +22,19 @@ type Props = {
 	windowId: number;
 	tabId: number | undefined;
 	index?: number;
-	helpText?: string;
 	matchIndices?: readonly RangeTuple[];
 };
 
 export { d as Tab };
-const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, index, helpText, matchIndices: indices }: Props) {
+const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, index, matchIndices: indices }: Props) {
 	const store = useTabStore();
 	const { openContextMenu } = useTabContextMenu();
+	const { selectedTabIds } = useSnapshot(selection);
 	const snap = useSnapshot(store.state);
 	const tab = snap.tabs.get(tabId);
 	const dndDisabled = index == null;
-	const isSelected = snap.selectedTabIds.has(tabId);
-	const isMultiDrag = isSelected && snap.selectedTabIds.size > 1;
+	const isSelected = selectedTabIds.has(tabId);
+	const isMultiDrag = isSelected && selectedTabIds.size > 1;
 	const active = !dndDisabled && snap.activeTabs.get(windowId) === tabId;
 	const isOtherWindow = snap.initialWindowId != null && windowId !== snap.initialWindowId;
 
@@ -41,69 +43,36 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 		onDragStart,
 		onDragEnd,
 	} = useDraggable({
-		id: tabId,
 		windowId,
 		url: tab?.url,
 		disabled: dndDisabled,
-		isSelected,
 		getDragTabIds: () => {
 			const order = snap.tabOrder.get(windowId) ?? [];
 			return isMultiDrag
-				? order.filter((id): id is number => typeof id === 'number' && snap.selectedTabIds.has(id))
+				? order.filter((id): id is number => typeof id === 'number' && selectedTabIds.has(id))
 				: [tabId];
 		},
 		onDragStart: () => {
-			if (!isSelected || !isMultiDrag) {
-				store.clearSelection();
-				store.state.selectedTabIds.add(tabId);
-				store.state.lastSelectedTabId = tabId;
+			if (!isMultiDrag) {
+				clearSelection();
+				toggleTabSelection(tabId, true);
 			}
 		},
 		onTearOff: tabIds => {
 			if (tabIds.length > 0) {
-				chrome.windows.create({ tabId: tabIds[0] }).then(newWin => {
-					if (newWin?.id && tabIds.length > 1) {
-						chrome.tabs.move(tabIds.slice(1), { windowId: newWin.id, index: -1 });
-					}
-				});
-				store.clearSelection();
+				void moveTabsToNewWindow(tabIds);
+				clearSelection();
 			}
 		},
 	});
 
-	const manager = useDndManager();
-
 	const {
 		onDragOver,
-		onDragLeave,
 		onDrop,
 	} = useDroppable({
-		id: tabId,
-		windowId,
+		tab: { id: tabId, windowId },
 		disabled: dndDisabled,
-		calculatePosition: true,
-		onDrop: (payload, position) => {
-			const order = store.state.tabOrder.get(windowId) ?? [];
-			const targetIndex = calculateDropIndex({
-				order,
-				targetId: tabId,
-				sourceWindowId: payload.sourceWindowId,
-				targetWindowId: windowId,
-				draggedIds: payload.tabIds,
-				position,
-			});
-
-			if (targetIndex !== -1) {
-				const isSameWindow = payload.sourceWindowId === windowId;
-				const isNoOp = isSameWindow && payload.tabIds.every((id, idx) => order[targetIndex + idx] === id);
-				if (isNoOp) {
-					manager.cleanupOnDrop();
-				} else {
-					chrome.tabs.move(payload.tabIds, { windowId, index: targetIndex });
-				}
-				store.clearSelection();
-			}
-		},
+		onDrop: (payload, target) => dropTabs(store, payload, windowId, target),
 	});
 
 	if (!tab) {
@@ -111,27 +80,27 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 	}
 
 	return (
-		<a
+		<button
+			type='button'
 			data-tab={tabId}
 			data-window={windowId}
 			draggable={draggable}
 			onDragStart={onDragStart}
 			onDragEnd={onDragEnd}
 			onDragOver={onDragOver}
-			onDragLeave={onDragLeave}
 			onDrop={onDrop}
 			onClick={(ev) => {
 				ev.preventDefault();
 				if (ev.shiftKey) {
-					store.selectTabRange(windowId, tabId);
+					selectTabRange(snap.tabOrder.get(windowId) ?? [], tabId);
 					return;
 				}
 				if (ev.ctrlKey || ev.metaKey) {
-					store.toggleTabSelection(tabId);
+					toggleTabSelection(tabId);
 					return;
 				}
 				if (isSelected && isMultiDrag) {
-					store.clearSelection();
+					clearSelection();
 				}
 				chrome.tabs.update(tabId, { active: true });
 				chrome.windows.update(windowId, { focused: true });
@@ -144,7 +113,7 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 					ev.preventDefault();
 					if (isMultiDrag) {
 						const currentOrder = snap.tabOrder.get(windowId) ?? [];
-						const tabsToRemove = currentOrder.filter((id): id is number => typeof id === 'number' && snap.selectedTabIds.has(id));
+						const tabsToRemove = currentOrder.filter((id): id is number => typeof id === 'number' && selectedTabIds.has(id));
 						chrome.tabs.remove(tabsToRemove);
 					} else {
 						chrome.tabs.remove(tabId);
@@ -154,9 +123,8 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 			onContextMenu={(ev) => {
 				ev.preventDefault();
 				if (!isSelected) {
-					store.clearSelection();
-					store.state.selectedTabIds.add(tabId);
-					store.state.lastSelectedTabId = tabId;
+					clearSelection();
+					toggleTabSelection(tabId, true);
 				}
 				const rect = ev.currentTarget.getBoundingClientRect();
 				openContextMenu({
@@ -165,7 +133,6 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 					anchorY: rect.top,
 				});
 			}}
-			href={tab.url}
 			className={cx(sharedStyles.tab, {
 				[sharedStyles.active]: active,
 				[styles.selected]: isSelected,
@@ -177,7 +144,7 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 		>
 			<TabIcon className={sharedStyles.favicon} loading={tab.status === 'loading' && tab.url !== self} favIconUrl={tab.favIconUrl} url={tab.url} />
 			{(tab.audible || tab.mutedInfo?.muted) && (
-				<div
+				<span
 					className={styles.audibleToggle}
 					onClick={ev => {
 						ev.preventDefault();
@@ -186,7 +153,7 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 					}}
 				>
 					{tab.mutedInfo?.muted ? <MutedIcon /> : <AudibleIcon />}
-				</div>
+				</span>
 			)}
 			<span className={sharedStyles.title}>{highlightMatches(tab.title, indices)}</span>
 			{isOtherWindow && (
@@ -194,8 +161,7 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 					<WindowIcon />
 				</span>
 			)}
-			{helpText && <span className={styles.helpText}>{helpText}</span>}
-		</a>
+		</button>
 	);
 });
 

@@ -20,13 +20,9 @@ export const tab = style({
 	padding: '7px',
 	paddingLeft: '9px',
 	cursor: 'default',
-	transform: 'translate3d(0, 0, 0)',
-	transition: 'transform 120ms cubic-bezier(0.2, 0, 0, 1)',
-	willChange: 'transform',
-	backfaceVisibility: 'hidden',
+	transform: 'translateY(0)',
+	transition: 'transform 200ms cubic-bezier(0.2, 0, 0, 1)',
 });
-
-export const ghost = style({});
 
 export const active = style({});
 
@@ -60,11 +56,6 @@ globalStyle(`html`, {
 
 globalStyle(`*, *:before, *:after`, {
 	boxSizing: 'inherit',
-});
-
-globalStyle(`a`, {
-	color: 'inherit',
-	textDecoration: 'none',
 });
 
 globalStyle(`html, body, main`, {

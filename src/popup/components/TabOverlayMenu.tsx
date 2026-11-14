@@ -1,36 +1,23 @@
+import { clearSelection, selection } from '../tabSelection';
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSnapshot } from 'valtio';
 import { useTabStore } from '../../lib/TabStoreContext';
 import { actionType } from '../popup';
 import * as sharedStyles from '../popup.css';
+import { moveTabsToNewWindow } from '../util/moveTabsToNewWindow';
+import type { TabContextMenuTarget } from './TabContextMenuContext';
 import { TabIcon } from './TabIcon';
 import * as styles from './TabOverlayMenu.css';
 
-export interface TabOverlayMenuProps {
-	isOpen: boolean;
-	tabId?: number;
-	windowId?: number;
-	anchorY?: number;
-	onClose: () => void;
-	onActivateTab?: () => void;
-	onMoveToWindow?: (targetWindowId?: number) => void;
-	onDuplicateTab?: () => void;
-	onCloseTab?: () => void;
-}
-
 export function TabOverlayMenu({
-	isOpen,
-	tabId,
-	windowId,
-	anchorY,
+	target: { tabId, windowId, anchorY },
 	onClose,
-	onActivateTab,
-	onMoveToWindow,
-	onDuplicateTab,
-	onCloseTab,
-}: TabOverlayMenuProps) {
+}: { target: TabContextMenuTarget; onClose: () => void }) {
 	const store = useTabStore();
+	const { selectedTabIds } = useSnapshot(selection);
 	const snap = useSnapshot(store.state);
+	const tab = snap.tabs.get(tabId);
+	const hasTab = tab != null;
 	const [view, setView] = useState<'main' | 'move'>('main');
 	const [focusedIndex, setFocusedIndex] = useState(0);
 	const [cardHeight, setCardHeight] = useState<number>(0);
@@ -42,7 +29,7 @@ export function TabOverlayMenu({
 		if (menuCardRef.current) {
 			setCardHeight(menuCardRef.current.offsetHeight);
 		}
-	}, [isOpen, view]);
+	}, [hasTab, view]);
 
 	const topPosition = useMemo(() => {
 		if (anchorY == null) {
@@ -56,35 +43,22 @@ export function TabOverlayMenu({
 		return Math.max(margin, Math.min(anchorY, maxTop));
 	}, [anchorY, cardHeight]);
 
-	// Reset view and focus whenever the overlay opens or tab changes
-	useEffect(() => {
-		if (isOpen) {
-			setView('main');
-			setFocusedIndex(0);
-		}
-	}, [isOpen, tabId, windowId]);
-
-	const tab = tabId != null ? snap.tabs.get(tabId) : undefined;
-	const isSelected = tabId != null && snap.selectedTabIds.has(tabId);
-	const isMultiSelected = isSelected && snap.selectedTabIds.size > 1;
+	const isMultiSelected = selectedTabIds.has(tabId) && selectedTabIds.size > 1;
 
 	const targetTabIds = useMemo(() => {
-		if (tabId == null) {
-			return [];
-		}
-		if (windowId != null && isMultiSelected) {
+		if (isMultiSelected) {
 			const order = snap.tabOrder.get(windowId) ?? [];
-			const filtered = order.filter((id): id is number => typeof id === 'number' && snap.selectedTabIds.has(id));
+			const filtered = order.filter((id): id is number => typeof id === 'number' && selectedTabIds.has(id));
 			if (filtered.length > 0) {
 				return filtered;
 			}
 		}
 		return [tabId];
-	}, [tabId, windowId, isMultiSelected, snap.tabOrder, snap.selectedTabIds]);
+	}, [tabId, windowId, isMultiSelected, snap.tabOrder, selectedTabIds]);
 
 	const otherWindows = useMemo(() => {
 		return Array.from(snap.windows.values())
-			.filter(w => w.type === 'normal' && (windowId == null || w.id !== windowId))
+			.filter(w => w.type === 'normal' && w.id !== windowId)
 			.map(w => {
 				const order = snap.tabOrder.get(w.id) ?? [];
 				const activeTabId = snap.activeTabs.get(w.id);
@@ -102,73 +76,46 @@ export function TabOverlayMenu({
 
 	// Actions
 	const handleActivateTab = () => {
-		if (onActivateTab) {
-			onActivateTab();
-		} else if (tabId != null && windowId != null) {
-			chrome.tabs.update(tabId, { active: true });
-			chrome.windows.update(windowId, { focused: true });
-			if (actionType === 'default' || actionType === 'popup') {
-				close();
-			}
+		chrome.tabs.update(tabId, { active: true });
+		chrome.windows.update(windowId, { focused: true });
+		if (actionType === 'default' || actionType === 'popup') {
+			close();
 		}
 		onClose();
 	};
 
 	const handleCloseTab = () => {
-		if (onCloseTab) {
-			onCloseTab();
-		} else if (targetTabIds.length > 0) {
-			chrome.tabs.remove(targetTabIds);
-		}
+		chrome.tabs.remove(targetTabIds);
 		onClose();
 	};
 
 	const handleDuplicateTab = () => {
-		if (onDuplicateTab) {
-			onDuplicateTab();
-		} else {
-			for (const id of targetTabIds) {
-				chrome.tabs.duplicate(id);
-			}
+		for (const id of targetTabIds) {
+			chrome.tabs.duplicate(id);
 		}
 		onClose();
 	};
 
 	const handleMoveToNewWindow = () => {
-		if (onMoveToWindow) {
-			onMoveToWindow(undefined);
-		} else if (targetTabIds.length > 0) {
-			chrome.windows.create({ tabId: targetTabIds[0] }).then(newWin => {
-				if (newWin?.id && targetTabIds.length > 1) {
-					chrome.tabs.move(targetTabIds.slice(1), { windowId: newWin.id, index: -1 });
-				}
-			});
-			store.clearSelection();
-		}
+		void moveTabsToNewWindow(targetTabIds);
+		clearSelection();
 		onClose();
 	};
 
 	const handleMoveToExistingWindow = (targetWinId: number) => {
-		if (onMoveToWindow) {
-			onMoveToWindow(targetWinId);
-		} else if (targetTabIds.length > 0) {
-			chrome.tabs.move(targetTabIds, { windowId: targetWinId, index: -1 });
-			store.clearSelection();
-		}
+		chrome.tabs.move(targetTabIds, { windowId: targetWinId, index: -1 });
+		clearSelection();
 		onClose();
 	};
 
 	// Focus the active item on change
 	useEffect(() => {
-		if (!isOpen) {
-			return;
-		}
 		const buttons = menuCardRef.current?.querySelectorAll<HTMLButtonElement>('button');
 		if (buttons && buttons.length > 0) {
 			const clampedIndex = Math.max(0, Math.min(focusedIndex, buttons.length - 1));
 			buttons[clampedIndex]?.focus();
 		}
-	}, [isOpen, view, focusedIndex]);
+	}, [hasTab, view, focusedIndex]);
 
 	// Keyboard navigation within the overlay
 	const handleKeyDown = (ev: React.KeyboardEvent) => {
@@ -203,7 +150,7 @@ export function TabOverlayMenu({
 		}
 	};
 
-	if (!isOpen || tabId == null || !tab) {
+	if (!tab) {
 		return null;
 	}
 

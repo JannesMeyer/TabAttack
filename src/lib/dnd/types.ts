@@ -6,6 +6,6 @@ export type TabDragPayload = {
 };
 
 export type ActiveDropTarget = {
-	id: number | string;
+	id: number;
 	position: DropPosition;
 };

@@ -2,55 +2,39 @@ import * as sharedStyles from '../../popup/popup.css';
 import { MIME_TYPE } from './constants';
 import * as styles from './DragDropManager.css';
 import { createDragGhost, setNativeDragGhost } from './dragGhost';
-import type { ActiveDropTarget, DropPosition } from './types';
+import type { ActiveDropTarget, DropPosition, TabDragPayload } from './types';
 
 export class DragDropManager {
-	private isDragging = false;
-	private isDropping = false;
+	private source: { windowId: number; tabIds: Set<number> } | null = null;
+	private target: ActiveDropTarget | null = null;
+	private container: { element: HTMLElement; top: number } | null = null;
 	private dropTimeout: ReturnType<typeof setTimeout> | null = null;
-	private draggedTabIds: number[] = [];
-	private sourceWindowId: number = -1;
-	private activeTargetId: number | string | null = null;
-	private activePosition: DropPosition | null = null;
 	private shiftedElements = new Set<HTMLElement>();
 	private draggedElements = new Set<HTMLElement>();
-	private cachedContainer: HTMLElement | null = null;
-	private cachedContainerTop = 0;
 
-	startDrag({
-		tabIds,
-		windowId,
-		url,
-		dataTransfer,
-		currentTarget,
-	}: {
-		tabIds: number[];
-		windowId: number;
-		url?: string;
-		dataTransfer: DataTransfer;
-		currentTarget: HTMLElement;
-	}) {
-		this.cleanup();
-		this.isDragging = true;
-		this.isDropping = false;
-		this.draggedTabIds = tabIds;
-		this.sourceWindowId = windowId;
+	startDrag(
+		{ dataTransfer, currentTarget }: { dataTransfer: DataTransfer; currentTarget: HTMLElement },
+		payload: TabDragPayload,
+		url?: string,
+	) {
+		this.reset();
+		const source = { windowId: payload.sourceWindowId, tabIds: new Set(payload.tabIds) };
+		this.source = source;
 
-		dataTransfer.setData(MIME_TYPE, JSON.stringify({ tabIds, sourceWindowId: windowId }));
+		dataTransfer.setData(MIME_TYPE, JSON.stringify(payload));
 		if (url) {
 			dataTransfer.setData('text/plain', url);
 		}
 		dataTransfer.effectAllowed = 'move';
 
-		const ghost = createDragGhost(tabIds, currentTarget);
+		const ghost = createDragGhost(payload.tabIds, currentTarget);
 		setNativeDragGhost(dataTransfer, ghost);
 
 		const applyDragging = () => {
-			if (!this.isDragging) return;
-			for (const id of tabIds) {
+			if (this.source !== source) return;
+			for (const id of source.tabIds) {
 				const el = document.querySelector<HTMLElement>(`[data-tab="${id}"]`);
-				if (el) {
-					el.dataset.dragging = 'true';
+				if (el && !this.draggedElements.has(el)) {
 					el.classList.add(styles.dragging);
 					this.draggedElements.add(el);
 				}
@@ -62,218 +46,120 @@ export class DragDropManager {
 		setTimeout(applyDragging, 0);
 	}
 
-	handleDragOver({
-		targetId,
-		targetWindowId,
-		clientY,
-		currentTarget,
-	}: {
-		targetId: number | string;
-		targetWindowId: number;
-		clientY: number;
-		currentTarget: HTMLElement;
-	}) {
-		if (this.isDropping) return;
-		if (typeof targetId !== 'number') {
-			this.clearShifts();
-			this.activeTargetId = targetId;
-			this.activePosition = null;
-			return;
+	previewTab(
+		{ currentTarget, clientY }: { currentTarget: HTMLElement; clientY: number },
+		{ id, windowId }: { id: number; windowId: number },
+	) {
+		if (this.dropTimeout !== null) return;
+
+		const container = currentTarget.closest<HTMLElement>(`.${sharedStyles.activeWindow}`) ?? currentTarget.parentElement;
+		if (!container) return;
+		if (this.container?.element !== container) {
+			this.container = { element: container, top: container.getBoundingClientRect().top };
 		}
 
-		const windowContainer = currentTarget.closest<HTMLElement>(`.${sharedStyles.activeWindow}`) || currentTarget.parentElement;
-		if (!windowContainer) return;
+		// Offsets exclude CSS transforms applied by the current preview.
+		const relativeY = clientY - this.container.top + container.scrollTop - currentTarget.offsetTop;
+		const position: DropPosition = relativeY < (currentTarget.offsetHeight || 30) / 2 ? 'top' : 'bottom';
+		if (this.target?.id === id && this.target.position === position) return;
+		this.target = { id, position };
 
-		if (this.cachedContainer !== windowContainer) {
-			this.cachedContainer = windowContainer;
-			this.cachedContainerTop = windowContainer.getBoundingClientRect().top;
+		const tabs = container.children as HTMLCollectionOf<HTMLElement>;
+		const localIds = this.source?.windowId === windowId ? this.source.tabIds : undefined;
+		let targetIndex = -1;
+		let draggedIndex = -1;
+		for (let i = 0; i < tabs.length; i++) {
+			const tab = tabs.item(i)!;
+			if (tab === currentTarget) targetIndex = i;
+			if (draggedIndex === -1 && localIds?.has(Number(tab.dataset.tab))) draggedIndex = i;
+			if (targetIndex !== -1 && (!localIds || draggedIndex !== -1)) break;
 		}
-
-		const relativeY = (clientY - this.cachedContainerTop) + windowContainer.scrollTop;
-		const untransformedTop = currentTarget.offsetTop;
-		const height = currentTarget.offsetHeight || 30;
-		const isTopHalf = (relativeY - untransformedTop) < height / 2;
-		const position: DropPosition = isTopHalf ? 'top' : 'bottom';
-
-		if (this.activeTargetId === targetId && this.activePosition === position) {
-			return;
-		}
-
-		this.activeTargetId = targetId;
-		this.activePosition = position;
-
-		const tabs = Array.from(windowContainer.children) as HTMLElement[];
-		const targetIndex = tabs.indexOf(currentTarget);
 		if (targetIndex === -1) return;
 
-		const isSameWindow = this.isDragging && this.sourceWindowId === targetWindowId;
-		const draggedIndex = isSameWindow && this.draggedTabIds.length > 0
-			? tabs.findIndex(el => this.draggedTabIds.includes(Number(el.dataset.tab)))
-			: -1;
-
+		// Same-window previews make room by shifting only the rows between the first dragged tab and the insertion point.
 		const insertionIndex = position === 'top' ? targetIndex : targetIndex + 1;
-		const nextShifted = new Map<HTMLElement, string>();
-
-		if (isSameWindow && draggedIndex !== -1) {
-			const effectiveInsertionIndex = draggedIndex < insertionIndex ? insertionIndex - 1 : insertionIndex;
-
-			if (effectiveInsertionIndex < draggedIndex) {
-				// Dragged tab moved UP in the visual list: items from effectiveInsertionIndex to draggedIndex - 1 shift DOWN
-				for (let i = effectiveInsertionIndex; i < draggedIndex; i++) {
-					const el = tabs[i];
-					if (el && !this.draggedTabIds.includes(Number(el.dataset.tab))) {
-						nextShifted.set(el, styles.shiftDown);
-					}
-				}
-			} else if (effectiveInsertionIndex > draggedIndex) {
-				// Dragged tab moved DOWN in the visual list: items from draggedIndex + 1 to effectiveInsertionIndex shift UP
-				for (let i = draggedIndex + 1; i <= effectiveInsertionIndex; i++) {
-					const el = tabs[i];
-					if (el && !this.draggedTabIds.includes(Number(el.dataset.tab))) {
-						nextShifted.set(el, styles.shiftUp);
-					}
-				}
+		const shiftUp = draggedIndex !== -1 && draggedIndex < insertionIndex;
+		const start = shiftUp ? draggedIndex + 1 : insertionIndex;
+		const end = draggedIndex === -1 ? tabs.length : shiftUp ? insertionIndex : draggedIndex;
+		const shift = shiftUp ? styles.shiftUp : styles.shiftDown;
+		const nextShifted = new Set<HTMLElement>();
+		for (let i = start; i < end; i++) {
+			const tab = tabs.item(i)!;
+			if (draggedIndex !== -1 && localIds?.has(Number(tab.dataset.tab))) continue;
+			if (!tab.classList.contains(shift)) {
+				tab.classList.remove(styles.shiftUp, styles.shiftDown);
+				tab.classList.add(shift);
 			}
-		} else {
-			// Cross-window drag: all tabs from insertionIndex to end shift DOWN
-			for (let i = insertionIndex; i < tabs.length; i++) {
-				const el = tabs[i];
-				if (el) {
-					nextShifted.set(el, styles.shiftDown);
-				}
-			}
+			nextShifted.add(tab);
 		}
-
-		// Only mutate elements whose shift state actually changed
-		for (const el of this.shiftedElements) {
-			if (!nextShifted.has(el)) {
-				delete el.dataset.shift;
-				el.classList.remove(styles.shiftUp, styles.shiftDown);
-			}
+		for (const tab of this.shiftedElements) {
+			if (!nextShifted.has(tab)) tab.classList.remove(styles.shiftUp, styles.shiftDown);
 		}
-
-		for (const [el, shift] of nextShifted) {
-			const shiftVal = shift === styles.shiftUp ? 'up' : 'down';
-			if (el.dataset.shift !== shiftVal) {
-				el.dataset.shift = shiftVal;
-				if (shift === styles.shiftUp) {
-					el.classList.add(styles.shiftUp);
-					el.classList.remove(styles.shiftDown);
-				} else {
-					el.classList.add(styles.shiftDown);
-					el.classList.remove(styles.shiftUp);
-				}
-			}
-		}
-
-		this.shiftedElements = new Set(nextShifted.keys());
+		this.shiftedElements = nextShifted;
 	}
 
-	getActiveDropTarget(): ActiveDropTarget | null {
-		if (this.activeTargetId == null || this.activePosition == null) {
-			return null;
+	clearPreview() {
+		for (const tab of this.shiftedElements) {
+			tab.classList.remove(styles.shiftUp, styles.shiftDown);
 		}
-		return {
-			id: this.activeTargetId,
-			position: this.activePosition,
-		};
+		this.shiftedElements.clear();
+		this.target = null;
 	}
 
-	prepareDrop() {
-		this.isDropping = true;
-		this.isDragging = false;
-		if (this.dropTimeout) {
-			clearTimeout(this.dropTimeout);
+	drop(
+		dataTransfer: DataTransfer,
+		onDrop: (payload: TabDragPayload, target: ActiveDropTarget | null) => 'complete' | void,
+	) {
+		const raw = dataTransfer.getData(MIME_TYPE);
+		this.source = null;
+		// Keep the preview until the browser's tab order reaches the UI, with a timeout if it never changes.
+		if (this.dropTimeout !== null) clearTimeout(this.dropTimeout);
+		this.dropTimeout = setTimeout(() => this.finishDrop(), 500);
+
+		try {
+			if (raw) {
+				const payload = JSON.parse(raw) as TabDragPayload;
+				if (Array.isArray(payload?.tabIds) && payload.tabIds.length > 0 && onDrop(payload, this.target) !== 'complete') {
+					return;
+				}
+			}
+		} catch {
+			// Invalid payloads and failed drop handlers both need to clear the preview.
 		}
-		this.dropTimeout = setTimeout(() => {
-			this.cleanupOnDrop();
-		}, 500);
+		this.finishDrop();
 	}
 
-	cleanupOnDrop() {
-		if (this.dropTimeout) {
-			clearTimeout(this.dropTimeout);
-			this.dropTimeout = null;
-		}
+	finishDrop() {
+		if (this.dropTimeout === null && this.shiftedElements.size === 0 && this.draggedElements.size === 0) return;
 
-		if (!this.isDropping && this.shiftedElements.size === 0 && this.draggedElements.size === 0) {
-			return;
-		}
+		const modified = new Set([...this.shiftedElements, ...this.draggedElements]);
+		for (const tab of modified) tab.classList.add(styles.noTransition);
+		this.reset();
 
-		// Suppress CSS transitions so DOM position change on drop is instantaneous
-		const allModified = new Set([...this.shiftedElements, ...this.draggedElements]);
-		for (const el of allModified) {
-			el.dataset.noTransition = 'true';
-			el.classList.add(styles.noTransition);
-			delete el.dataset.shift;
-			delete el.dataset.dragging;
-			el.classList.remove(styles.shiftUp, styles.shiftDown, styles.dragging);
-		}
-
-		requestAnimationFrame(() => {
+		if (modified.size > 0) {
 			requestAnimationFrame(() => {
-				for (const el of allModified) {
-					delete el.dataset.noTransition;
-					el.classList.remove(styles.noTransition);
-				}
+				requestAnimationFrame(() => {
+					for (const tab of modified) tab.classList.remove(styles.noTransition);
+				});
 			});
-		});
-
-		this.shiftedElements.clear();
-		this.draggedElements.clear();
-		this.isDragging = false;
-		this.isDropping = false;
-		this.draggedTabIds = [];
-		this.sourceWindowId = -1;
-		this.activeTargetId = null;
-		this.activePosition = null;
-	}
-
-	handleDragEnd(isCancelled: boolean) {
-		if (this.isDropping) return;
-		if (isCancelled) {
-			// On cancel, transitions remain active so items smoothly slide back
-			this.clearShifts();
 		}
-		this.cleanup();
 	}
 
-	clearShifts() {
-		for (const el of this.shiftedElements) {
-			delete el.dataset.shift;
-			el.classList.remove(styles.shiftUp, styles.shiftDown);
-		}
-		this.shiftedElements.clear();
-		this.activeTargetId = null;
-		this.activePosition = null;
+	endDrag() {
+		if (this.dropTimeout === null) this.reset();
 	}
 
-	cleanup() {
-		if (this.dropTimeout) {
+	private reset() {
+		if (this.dropTimeout !== null) {
 			clearTimeout(this.dropTimeout);
 			this.dropTimeout = null;
 		}
-
-		for (const el of this.draggedElements) {
-			delete el.dataset.dragging;
-			el.classList.remove(styles.dragging);
+		this.clearPreview();
+		for (const tab of this.draggedElements) {
+			tab.classList.remove(styles.dragging);
 		}
 		this.draggedElements.clear();
-
-		for (const el of this.shiftedElements) {
-			delete el.dataset.shift;
-			delete el.dataset.noTransition;
-			el.classList.remove(styles.shiftUp, styles.shiftDown, styles.noTransition);
-		}
-		this.shiftedElements.clear();
-
-		this.isDragging = false;
-		this.isDropping = false;
-		this.draggedTabIds = [];
-		this.sourceWindowId = -1;
-		this.activeTargetId = null;
-		this.activePosition = null;
-		this.cachedContainer = null;
-		this.cachedContainerTop = 0;
+		this.source = null;
+		this.container = null;
 	}
 }

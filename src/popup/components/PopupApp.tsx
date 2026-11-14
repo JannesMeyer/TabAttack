@@ -2,7 +2,7 @@ import React from 'react';
 import { useSnapshot } from 'valtio';
 import { DndProvider } from '../../lib/dnd';
 import { useTabStore } from '../../lib/TabStoreContext';
-import { useGlobalShortcut } from '../../lib/useGlobalShortcut';
+import { useShortcut } from '../../lib/useShortcut';
 import { actionType } from '../popup';
 import * as sharedStyles from '../popup.css';
 import * as styles from './PopupApp.css';
@@ -44,64 +44,43 @@ function PopupAppContent() {
 		}
 	}, []);
 
-	// Keyboard focus navigation
-	useGlobalShortcut((k, ev) => {
-		if (target != null) {
-			return;
-		}
-		// Prevent browser dialogs for shortcuts that might be used to open the popup in the first place
-		if (actionType === 'popup' && (ev.ctrlKey || ev.metaKey) && (k === 'p' || k === 's')) {
+	const shortcutsEnabled = target == null;
+	const shortcutOptions = { enabled: shortcutsEnabled };
+	const inputShortcutOptions = { enabled: shortcutsEnabled, allowInInput: true };
+
+	// Prevent browser dialogs for shortcuts that might be used to open the popup in the first place.
+	useShortcut('s', ev => {
+		if (ev.ctrlKey || ev.metaKey) {
 			focusTab(1);
-			ev.preventDefault();
-			return;
+			return true;
 		}
+	}, { enabled: shortcutsEnabled && actionType === 'popup', allowInInput: true });
 
-		const { ctrlKey } = ev;
-		const interactive = isInteractive(ev.target);
-		if (k === 'ArrowDown' || (!interactive || ctrlKey) && k === 'j') {
-			return focusTab(+1);
-		}
-		if (k === 'ArrowUp' || (!interactive || ctrlKey) && k === 'k') {
-			return focusTab(-1);
-		}
-		if ((!interactive && (k === 'ArrowRight' || k === ' ')) || (!interactive || ctrlKey) && k === 'l') {
-			const tab = getFocusedTab();
-			if (tab) {
-				const tabId = asNumber(getData(tab)?.tab);
-				const windowId = asNumber(getData(tab)?.window);
-				if (tabId != null && windowId != null) {
-					const rect = tab.getBoundingClientRect();
-					openContextMenu({
-						tabId,
-						windowId,
-						anchorY: rect.top,
-					});
-					return true;
-				}
-			}
+	useShortcut('ArrowDown', () => focusTab(1), inputShortcutOptions);
+	useShortcut('ArrowUp', () => focusTab(-1), inputShortcutOptions);
+	useShortcut('j', () => focusTab(1), shortcutOptions);
+	useShortcut('k', () => focusTab(-1), shortcutOptions);
+	useShortcut(['ArrowRight', ' ', 'l'], () => {
+		const tab = getFocusedTab();
+		if (!tab) {
 			return;
 		}
-
-		// Everything below should not apply in interactive inputs
-		if (interactive) {
-			return;
+		const { tab: tabData, window: windowData } = tab.dataset;
+		const tabId = asNumber(tabData);
+		const windowId = asNumber(windowData);
+		if (tabId != null && windowId != null) {
+			openContextMenu({ tabId, windowId, anchorY: tab.getBoundingClientRect().top });
+			return true;
 		}
-		// TODO: Implement selection
-		// if (k === ' ') {
-		// 	const id = asNumber(getData(getActionTab())?.tab);
-		// }
-		if (k === '/' || k === 'f') {
-			return focus('input');
+	}, shortcutOptions);
+	useShortcut(['/', 'f'], () => focus('input'), shortcutOptions);
+	useShortcut('d', () => {
+		const id = asNumber(getData(document.activeElement)?.tab);
+		if (id != null) {
+			chrome.tabs.remove(id);
+			return true;
 		}
-		if (k === 'd') {
-			const id = asNumber(getData(document.activeElement)?.tab);
-			if (id != null) {
-				chrome.tabs.remove(id);
-				return true;
-			}
-			return;
-		}
-	});
+	}, shortcutOptions);
 
 	const sortedWindows = React.useMemo(() =>
 		Array.from(windows.values())
@@ -142,13 +121,7 @@ function PopupAppContent() {
 					? <SearchResults windows={sortedWindows} query={searchQuery} />
 					: <Window id={initialWindowId ?? -1} />}
 			</DndProvider>
-			<TabOverlayMenu
-				isOpen={target != null}
-				tabId={target?.tabId}
-				windowId={target?.windowId}
-				anchorY={target?.anchorY}
-				onClose={closeContextMenu}
-			/>
+			{target && <TabOverlayMenu key={`${target.windowId}:${target.tabId}`} target={target} onClose={closeContextMenu} />}
 		</>
 	);
 }
@@ -158,14 +131,6 @@ const tabClassName = sharedStyles.tab;
 function getFocusedTab() {
 	const { activeElement } = document;
 	return activeElement?.classList.contains(tabClassName) ? activeElement as HTMLElement : undefined;
-}
-
-function isInteractive(target: EventTarget | null) {
-	if (!target) {
-		return false;
-	}
-	const { tagName, isContentEditable } = target as HTMLElement;
-	return tagName === 'INPUT' || tagName === 'TEXTAREA' || isContentEditable;
 }
 
 function getData(el: Element | null) {

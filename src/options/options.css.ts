@@ -1,4 +1,4 @@
-import { globalStyle, style } from '@vanilla-extract/css';
+import { globalStyle } from '@vanilla-extract/css';
 
 globalStyle(':root', {
 	vars: {
@@ -28,17 +28,9 @@ globalStyle('h3', {
 	marginBottom: 8,
 });
 
-globalStyle('input[type="checkbox"]', { margin: '0 4px 0 0' });
 globalStyle('a', { color: 'var(--link-color)' });
 globalStyle('a:hover', { color: 'var(--link-color-hover)' });
 globalStyle('a:active', {
 	color: 'var(--link-color-active)',
 	textDecoration: 'none',
-});
-
-export const dynamicIconLabel = style({
-	display: 'flex',
-	alignItems: 'center',
-	gap: 6,
-	cursor: 'pointer',
 });

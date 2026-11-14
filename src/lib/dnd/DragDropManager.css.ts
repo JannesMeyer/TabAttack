@@ -1,5 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css';
-import { ghost, tab } from '../../popup/popup.css';
+import { tab } from '../../popup/popup.css';
 
 export const noTransition = style({});
 
@@ -9,19 +9,19 @@ export const shiftDown = style({});
 
 export const dragging = style({});
 
-globalStyle(`.${tab}.${noTransition}, .${tab}[data-no-transition='true']`, {
+globalStyle(`.${tab}.${noTransition}`, {
 	transition: 'none !important',
 });
 
-globalStyle(`.${tab}.${shiftUp}, .${tab}[data-shift='up']`, {
-	transform: 'translate3d(0, -30px, 0)',
+globalStyle(`.${tab}.${shiftUp}`, {
+	transform: 'translateY(-30px)',
 });
 
-globalStyle(`.${tab}.${shiftDown}, .${tab}[data-shift='down']`, {
-	transform: 'translate3d(0, 30px, 0)',
+globalStyle(`.${tab}.${shiftDown}`, {
+	transform: 'translateY(30px)',
 });
 
-globalStyle(`.${tab}.${ghost}, .${tab}.${dragging}, .${tab}[data-dragging='true']`, {
+globalStyle(`.${tab}.${dragging}`, {
 	backgroundColor: 'transparent !important',
 	color: 'transparent !important',
 	outline: 'none !important',
@@ -29,6 +29,6 @@ globalStyle(`.${tab}.${ghost}, .${tab}.${dragging}, .${tab}[data-dragging='true'
 	transition: 'none !important',
 });
 
-globalStyle(`.${tab}.${ghost} > *, .${tab}.${dragging} > *, .${tab}[data-dragging='true'] > *`, {
+globalStyle(`.${tab}.${dragging} > *`, {
 	visibility: 'hidden',
 });

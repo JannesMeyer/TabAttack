@@ -5,26 +5,24 @@ import { throwError } from '../lib/throwError';
 export default class Icon {
 	private canvas: OffscreenCanvas;
 	private ctx: OffscreenCanvasRenderingContext2D;
-	private readonly pixelSize: number;
 	private readonly theme: Theme;
 
 	constructor(pixelSize: number, theme: Theme) {
 		this.canvas = new OffscreenCanvas(pixelSize, pixelSize);
 		this.ctx = this.canvas.getContext('2d', { willReadFrequently: true }) ?? throwError();
 		this.ctx.imageSmoothingEnabled = false;
-		this.pixelSize = pixelSize;
 		this.theme = theme;
 	}
 
 	render(total: number): ImageData {
-		const { canvas, pixelSize, ctx, theme } = this;
+		const { canvas, ctx, theme } = this;
 		ctx.clearRect(0, 0, canvas.width, canvas.height);
 		ctx.fillStyle = resolveLightDark(theme.colors.toolbar_text);
 
 		const W = canvas.width;
 		const H = canvas.height;
 		// Step unit ensures every 2x pixel block maps 1:1 to 1x physical pixels (1 for 16/19px, 2 for 32/38px)
-		const step = pixelSize >= 32 ? 2 : 1;
+		const step = W >= 32 ? 2 : 1;
 		const gap = step;
 
 		// Determine optimal uniform grid (cols x rows)
@@ -64,8 +62,6 @@ export default class Icon {
  * ensuring rows and cols are strictly monotonically non-decreasing.
  */
 function getGridDimensions(total: number): [cols: number, rows: number] {
-	if (total <= 2) return [1, 2];
-	if (total <= 4) return [1, 4];
 	if (total <= 8) return [2, 4];
 	if (total <= 12) return [3, 4];
 	if (total <= 16) return [4, 4];

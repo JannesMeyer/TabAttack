@@ -39,7 +39,7 @@ const memo = React.memo(function TabIcon({ loading, favIconUrl, url, ...props }:
 		if (favIconUrl) {
 			return <img {...props} src={favIconUrl} onError={() => setError(true)} />;
 		}
-		return <div {...props} />;
+		return <span {...props} />;
 	}
 	if (url.startsWith('chrome://')) {
 		return <DefaultIcon {...props} />;

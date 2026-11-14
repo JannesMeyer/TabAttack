@@ -40,7 +40,7 @@ async function moveHighlighted(delta: number) {
 	}
 	const highlighted = tabs.filter(t => t.highlighted || t.active);
 	if (delta > 0) {
-		highlighted[Symbol.iterator] = valuesReversed;
+		highlighted.reverse();
 	}
 	for (const tab of highlighted) {
 		if (tab.id == null || tab.id === chrome.tabs.TAB_ID_NONE) {
@@ -52,12 +52,4 @@ async function moveHighlighted(delta: number) {
 		} while (tab.pinned !== (tabs[index] ?? throwError()).pinned);
 		chrome.tabs.move(tab.id, { index });
 	}
-}
-
-/** Iterate backwards over an array */
-function* valuesReversed<X>(this: readonly X[]) {
-	for (let i = this.length - 1; i >= 0; --i) {
-		yield this[i] as X;
-	}
-	return undefined;
 }

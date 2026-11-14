@@ -1,7 +1,9 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { TabStore } from './TabStore';
 
 describe('TabStore with Valtio Map', () => {
+	afterEach(() => vi.unstubAllGlobals());
+
 	test('initializes with empty window list', () => {
 		const store = new TabStore();
 		expect(store.state.windows.size).toEqual(0);
@@ -25,29 +27,35 @@ describe('TabStore with Valtio Map', () => {
 		expect(store.state.tabs.get(101)?.title).toBe('Example');
 	});
 
-	test('manages tab selection and ranges', () => {
+	test('keeps the window order intact when a removed tab is already absent', async () => {
+		const event = { addListener: vi.fn() };
+		const addListener = vi.fn<typeof chrome.tabs.onRemoved.addListener>();
+		vi.stubGlobal('chrome', {
+			windows: {
+				onCreated: event,
+				onRemoved: event,
+				getAll: async () => [],
+				getCurrent: async () => ({ id: 1 }),
+			},
+			tabs: {
+				onCreated: event,
+				onRemoved: { addListener },
+				onDetached: event,
+				onAttached: event,
+				onMoved: event,
+				onActivated: event,
+				onUpdated: event,
+			},
+		});
 		const store = new TabStore();
-		store.state.tabOrder.set(1, [10, 20, 30, 40, 50]);
+		await Promise.resolve();
+		store.state.tabOrder.set(1, [10, 20]);
+		const [onRemoved] = addListener.mock.calls[0]!;
 
-		// Toggle selection
-		store.toggleTabSelection(20);
-		expect(store.state.selectedTabIds.has(20)).toBe(true);
-		expect(store.state.selectedTabIds.size).toBe(1);
+		onRemoved(30, { windowId: 1, isWindowClosing: false });
+		expect(store.state.tabOrder.get(1)).toEqual([10, 20]);
 
-		// Range select from 20 to 40
-		store.selectTabRange(1, 40);
-		expect(store.state.selectedTabIds.has(20)).toBe(true);
-		expect(store.state.selectedTabIds.has(30)).toBe(true);
-		expect(store.state.selectedTabIds.has(40)).toBe(true);
-		expect(store.state.selectedTabIds.has(10)).toBe(false);
-		expect(store.state.selectedTabIds.size).toBe(3);
-
-		// Select all
-		store.selectAllTabs(1);
-		expect(store.state.selectedTabIds.size).toBe(5);
-
-		// Clear selection
-		store.clearSelection();
-		expect(store.state.selectedTabIds.size).toBe(0);
+		onRemoved(10, { windowId: 1, isWindowClosing: false });
+		expect(store.state.tabOrder.get(1)).toEqual([20]);
 	});
 });
