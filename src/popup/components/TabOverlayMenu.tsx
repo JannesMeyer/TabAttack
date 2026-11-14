@@ -2,7 +2,9 @@ import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } f
 import { useSnapshot } from 'valtio';
 import { useTabStore } from '../../lib/TabStoreContext';
 import { actionType } from '../popup';
+import * as sharedStyles from '../popup.css';
 import { TabIcon } from './TabIcon';
+import * as styles from './TabOverlayMenu.css';
 
 export interface TabOverlayMenuProps {
 	isOpen: boolean;
@@ -209,7 +211,7 @@ export function TabOverlayMenu({
 
 	return (
 		<div
-			className={'tab-overlay'}
+			className={styles.tabOverlay}
 			onClick={ev => {
 				if (ev.target === ev.currentTarget) {
 					onClose();
@@ -225,94 +227,96 @@ export function TabOverlayMenu({
 			aria-labelledby={titleId}
 		>
 			<div
-				className={'tab-overlay-card'}
+				className={styles.tabOverlayCard}
 				ref={menuCardRef}
 				style={topPosition != null ? { position: 'absolute', top: topPosition } : undefined}
 			>
-				{view === 'main' ? (
-					<>
-						{/* Tab Header preview / activate */}
-						<button
-							type={'button'}
-							className={'tab-overlay-header tab-overlay-header-button'}
-							id={titleId}
-							onClick={handleActivateTab}
-						>
-							<TabIcon
-								className={'favicon'}
-								loading={tab.status === 'loading'}
-								favIconUrl={tab.favIconUrl}
-								url={tab.url}
-							/>
-							<div className={'tab-overlay-header-text'}>
-								<span className={'title'}>{tab.title}</span>
-								<span className={'url'}>{tab.url}</span>
-							</div>
-						</button>
-						<button
-							type={'button'}
-							className={'tab-overlay-item'}
-							onClick={() => {
-								setView('move');
-								setFocusedIndex(0);
-							}}
-						>
-							<span>Move to window{tabCountLabel}</span>
-							<span style={{ opacity: 0.5, fontSize: 11 }}>▶</span>
-						</button>
-						<button
-							type={'button'}
-							className={'tab-overlay-item'}
-							onClick={handleDuplicateTab}
-						>
-							<span>Duplicate tab{tabCountLabel}</span>
-						</button>
-						<button
-							type={'button'}
-							className={'tab-overlay-item'}
-							onClick={handleCloseTab}
-						>
-							<span>Close tab{tabCountLabel}</span>
-						</button>
-					</>
-				) : (
-					<>
-						<div className={'tab-overlay-submenu-header'}>
+				{view === 'main'
+					? (
+						<>
+							{/* Tab Header preview / activate */}
 							<button
 								type={'button'}
-								className={'tab-overlay-back-btn'}
+								className={styles.tabOverlayHeader + ' ' + styles.tabOverlayHeaderButton}
+								id={titleId}
+								onClick={handleActivateTab}
+							>
+								<TabIcon
+									className={sharedStyles.favicon}
+									loading={tab.status === 'loading'}
+									favIconUrl={tab.favIconUrl}
+									url={tab.url}
+								/>
+								<div className={styles.tabOverlayHeaderText}>
+									<span className={sharedStyles.title}>{tab.title}</span>
+									<span className={styles.url}>{tab.url}</span>
+								</div>
+							</button>
+							<button
+								type={'button'}
+								className={styles.tabOverlayItem}
 								onClick={() => {
-									setView('main');
+									setView('move');
 									setFocusedIndex(0);
 								}}
 							>
-								<span>◀ Back</span>
+								<span>Move to window{tabCountLabel}</span>
+								<span className={styles.submenuArrow}>▶</span>
 							</button>
-						</div>
-						<button
-							type={'button'}
-							className={'tab-overlay-item'}
-							onClick={handleMoveToNewWindow}
-						>
-							<span>+ New window</span>
-						</button>
-						{otherWindows.map(win => (
 							<button
-								key={win.id}
 								type={'button'}
-								className={'tab-overlay-item'}
-								onClick={() => handleMoveToExistingWindow(win.id)}
+								className={styles.tabOverlayItem}
+								onClick={handleDuplicateTab}
 							>
-								<span className={'title'} style={{ maxWidth: 200 }}>
-									{win.title}
-								</span>
-								<span style={{ opacity: 0.5, fontSize: 11, flexShrink: 0 }}>
-									{win.tabCount} tab{win.tabCount === 1 ? '' : 's'}
-								</span>
+								<span>Duplicate tab{tabCountLabel}</span>
 							</button>
-						))}
-					</>
-				)}
+							<button
+								type={'button'}
+								className={styles.tabOverlayItem}
+								onClick={handleCloseTab}
+							>
+								<span>Close tab{tabCountLabel}</span>
+							</button>
+						</>
+					)
+					: (
+						<>
+							<div className={styles.tabOverlaySubmenuHeader}>
+								<button
+									type={'button'}
+									className={styles.tabOverlayBackBtn}
+									onClick={() => {
+										setView('main');
+										setFocusedIndex(0);
+									}}
+								>
+									<span>◀ Back</span>
+								</button>
+							</div>
+							<button
+								type={'button'}
+								className={styles.tabOverlayItem}
+								onClick={handleMoveToNewWindow}
+							>
+								<span>+ New window</span>
+							</button>
+							{otherWindows.map(win => (
+								<button
+									key={win.id}
+									type={'button'}
+									className={styles.tabOverlayItem}
+									onClick={() => handleMoveToExistingWindow(win.id)}
+								>
+									<span className={sharedStyles.title + ' ' + styles.windowTitle}>
+										{win.title}
+									</span>
+									<span className={styles.tabCount}>
+										{win.tabCount} tab{win.tabCount === 1 ? '' : 's'}
+									</span>
+								</button>
+							))}
+						</>
+					)}
 			</div>
 		</div>
 	);

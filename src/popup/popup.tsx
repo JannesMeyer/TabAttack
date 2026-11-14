@@ -5,11 +5,14 @@ import { TabStore } from '../lib/TabStore';
 import { TabStoreProvider } from '../lib/TabStoreContext';
 import { type ActionType, Theme } from '../lib/Theme';
 import { PopupApp } from './components/PopupApp';
+import * as styles from './popup.css';
 
 export const actionType = new URLSearchParams(location.search).get('t') as ActionType || 'default';
 
 const html = document.documentElement;
-html.classList.add(actionType);
+if (actionType === 'default' || actionType === 'popup') {
+	html.classList.add(actionType === 'default' ? styles.defaultPage : styles.popup);
+}
 
 const store = new TabStore();
 

@@ -4,6 +4,8 @@ import { DndProvider } from '../../lib/dnd';
 import { useTabStore } from '../../lib/TabStoreContext';
 import { useGlobalShortcut } from '../../lib/useGlobalShortcut';
 import { actionType } from '../popup';
+import * as sharedStyles from '../popup.css';
+import * as styles from './PopupApp.css';
 import { ScrollToActive } from './ScrollToActive';
 import { SearchResults } from './SearchResults';
 import { TabContextMenuProvider, useTabContextMenu } from './TabContextMenuContext';
@@ -108,7 +110,7 @@ function PopupAppContent() {
 			.sort((a, b) => Number(b === initialWindowId) - Number(a === initialWindowId) || b - a), [windows, initialWindowId]);
 	return (
 		<>
-			<div id={'search'}>
+			<div className={styles.search}>
 				<input
 					tabIndex={1}
 					type={'search'}
@@ -117,7 +119,7 @@ function PopupAppContent() {
 					onChange={ev => setSearchQuery(ev.target.value)}
 					onKeyDown={ev => {
 						if (ev.key === 'Enter') {
-							document.querySelector<HTMLElement>('.tab')?.click();
+							document.querySelector<HTMLElement>(`.${sharedStyles.tab}`)?.click();
 							setSearchQuery('');
 							ev.preventDefault();
 							return;
@@ -151,7 +153,7 @@ function PopupAppContent() {
 	);
 }
 
-const tabClassName = 'tab';
+const tabClassName = sharedStyles.tab;
 
 function getFocusedTab() {
 	const { activeElement } = document;
@@ -187,14 +189,14 @@ function focus(selector: string) {
 function focusTab(to: number, opts?: { absolute?: boolean }) {
 	const focused = getFocusedTab();
 	if (!focused) {
-		const active = document.querySelector<HTMLElement>(`.${tabClassName}.active`);
+		const active = document.querySelector<HTMLElement>(`.${tabClassName}.${sharedStyles.active}`);
 		if (!active) {
 			return false;
 		}
 		active.focus();
 		return true;
 	}
-	const focusable = document.querySelectorAll<HTMLElement>('.tab');
+	const focusable = document.querySelectorAll<HTMLElement>(`.${sharedStyles.tab}`);
 	const i = Array.prototype.indexOf.call(focusable, focused);
 	const next = focusable[opts?.absolute ? to : ((focusable.length + i + to) % focusable.length)];
 	if (!next) {

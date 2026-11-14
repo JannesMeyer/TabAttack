@@ -5,10 +5,12 @@ import { cx } from '../../lib/cx';
 import { useDndManager, useDraggable, useDroppable } from '../../lib/dnd';
 import { useTabStore } from '../../lib/TabStoreContext';
 import { actionType } from '../popup';
+import * as sharedStyles from '../popup.css';
 import { calculateDropIndex } from '../util/calculateDropIndex';
 import { AudibleIcon } from './icons/AudibleIcon';
 import { MutedIcon } from './icons/MutedIcon';
 import { WindowIcon } from './icons/WindowIcon';
+import * as styles from './Tab.css';
 import { useTabContextMenu } from './TabContextMenuContext';
 import { TabIcon } from './TabIcon';
 
@@ -164,19 +166,19 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 				});
 			}}
 			href={tab.url}
-			className={cx('tab', {
-				active,
-				selected: isSelected,
-				pinned: tab.pinned,
-				discarded: tab.discarded,
-				attention: tab.attention,
-				audible: tab.audible,
+			className={cx(sharedStyles.tab, {
+				[sharedStyles.active]: active,
+				[styles.selected]: isSelected,
+				[styles.pinned]: tab.pinned,
+				[styles.discarded]: tab.discarded,
+				[styles.attention]: tab.attention,
+				[styles.audible]: tab.audible,
 			})}
 		>
-			<TabIcon className={'favicon'} loading={tab.status === 'loading' && tab.url !== self} favIconUrl={tab.favIconUrl} url={tab.url} />
+			<TabIcon className={sharedStyles.favicon} loading={tab.status === 'loading' && tab.url !== self} favIconUrl={tab.favIconUrl} url={tab.url} />
 			{(tab.audible || tab.mutedInfo?.muted) && (
 				<div
-					style={{ display: 'flex' }}
+					className={styles.audibleToggle}
 					onClick={ev => {
 						ev.preventDefault();
 						ev.stopPropagation();
@@ -186,13 +188,13 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 					{tab.mutedInfo?.muted ? <MutedIcon /> : <AudibleIcon />}
 				</div>
 			)}
-			<span className={'title'}>{highlightMatches(tab.title, indices)}</span>
+			<span className={sharedStyles.title}>{highlightMatches(tab.title, indices)}</span>
 			{isOtherWindow && (
-				<span className={'window-indicator'}>
+				<span className={styles.windowIndicator}>
 					<WindowIcon />
 				</span>
 			)}
-			{helpText && <span style={{ opacity: 0.5 }}>{helpText}</span>}
+			{helpText && <span className={styles.helpText}>{helpText}</span>}
 		</a>
 	);
 });

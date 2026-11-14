@@ -2,6 +2,7 @@ import React, { useLayoutEffect } from 'react';
 import { useSnapshot } from 'valtio';
 import { useDndManager, useDroppable } from '../../lib/dnd';
 import { useTabStore } from '../../lib/TabStoreContext';
+import * as styles from '../popup.css';
 import { calculateDropIndex } from '../util/calculateDropIndex';
 import { Tab } from './Tab';
 
@@ -56,7 +57,7 @@ const d = React.memo(function Window({ id: windowId }: { id: number }) {
 	return (
 		<div
 			tabIndex={-1}
-			className={'active-window'}
+			className={styles.activeWindow}
 			data-window={windowId}
 			onDragOver={onDragOver}
 			onDragLeave={onDragLeave}

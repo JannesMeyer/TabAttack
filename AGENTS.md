@@ -5,7 +5,7 @@ Browser extension for managing tabs. Targets both Chrome and Firefox.
 ## Tooling
 
 - **Package manager**: `pnpm`. Use `pnpm install`, `pnpm remove`, `pnpm exec tsc`, `pnpm run <script>`.
-- **Bundler**: Vite (`vite.config.ts`) (see `bundle` script in package.json)
+- **Bundler**: Vite with vanilla-extract (`vite.config.ts`) (see `bundle` script in package.json)
 - **Type checking**: `pnpm exec tsc`
 - **Tests**: `pnpm test` (Vitest)
 - **Dev server**: `pnpm start`

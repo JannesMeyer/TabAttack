@@ -3,6 +3,8 @@ import React from 'react';
 import { useSnapshot } from 'valtio';
 import { cx } from '../../lib/cx';
 import { useTabStore } from '../../lib/TabStoreContext';
+import * as sharedStyles from '../popup.css';
+import * as styles from './SearchResults.css';
 import { Tab } from './Tab';
 
 export const SearchResults = ({ windows, query }: { windows: number[]; query: string }) => {
@@ -27,8 +29,8 @@ export const SearchResults = ({ windows, query }: { windows: number[]; query: st
 		), [windows, tabOrder, tabs]);
 	const results = fuse.search(query);
 	return (
-		<div className={'active-window'}>
-			{results.length === 0 ? <div className={'no-results'}>No results</div> : (
+		<div className={sharedStyles.activeWindow}>
+			{results.length === 0 ? <div className={styles.noResults}>No results</div> : (
 				results.map(({ item: { tabId, windowId }, matches }) => (
 					<Tab
 						key={tabId}

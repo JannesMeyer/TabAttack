@@ -1,6 +1,12 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { MIME_TYPE } from './constants';
+import { DragDropManager } from './DragDropManager';
 import { createDragGhost } from './dragGhost';
+import * as styles from './dragGhost.css';
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
 
 describe('dnd library', () => {
 	test('has valid MIME type', () => {
@@ -8,7 +14,7 @@ describe('dnd library', () => {
 	});
 
 	test('creates drag ghost element', () => {
-		// Mock minimal DOM for Node test environment
+		// Mock the canvas API in the Node test environment
 		const mockElement = {
 			className: '',
 			style: {} as Record<string, string>,
@@ -24,17 +30,16 @@ describe('dnd library', () => {
 			},
 		};
 
-		(globalThis as any).document = {
+		vi.stubGlobal('document', {
 			createElement: () => ({ ...mockElement }),
 			querySelector: () => null,
-		};
+		});
 
 		const ghost = createDragGhost([101]);
-		expect(ghost.className).toBe('tab-drag-ghost');
+		expect(ghost.className).toBe(styles.tabDragGhost);
 	});
 
-	test('DragDropManager tracks lifecycle and cleans up classes', async () => {
-		const { DragDropManager } = await import('./DragDropManager');
+	test('DragDropManager tracks lifecycle and cleans up classes', () => {
 		const manager = new DragDropManager();
 
 		expect(manager.getActiveDropTarget()).toBeNull();

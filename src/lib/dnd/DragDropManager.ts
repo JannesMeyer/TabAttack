@@ -1,4 +1,6 @@
+import * as sharedStyles from '../../popup/popup.css';
 import { MIME_TYPE } from './constants';
+import * as styles from './DragDropManager.css';
 import { createDragGhost, setNativeDragGhost } from './dragGhost';
 import type { ActiveDropTarget, DropPosition } from './types';
 
@@ -49,7 +51,7 @@ export class DragDropManager {
 				const el = document.querySelector<HTMLElement>(`[data-tab="${id}"]`);
 				if (el) {
 					el.dataset.dragging = 'true';
-					el.classList.add('dragging');
+					el.classList.add(styles.dragging);
 					this.draggedElements.add(el);
 				}
 			}
@@ -79,7 +81,7 @@ export class DragDropManager {
 			return;
 		}
 
-		const windowContainer = currentTarget.closest<HTMLElement>('.active-window') || currentTarget.parentElement;
+		const windowContainer = currentTarget.closest<HTMLElement>(`.${sharedStyles.activeWindow}`) || currentTarget.parentElement;
 		if (!windowContainer) return;
 
 		if (this.cachedContainer !== windowContainer) {
@@ -110,7 +112,7 @@ export class DragDropManager {
 			: -1;
 
 		const insertionIndex = position === 'top' ? targetIndex : targetIndex + 1;
-		const nextShifted = new Map<HTMLElement, 'shift-up' | 'shift-down'>();
+		const nextShifted = new Map<HTMLElement, string>();
 
 		if (isSameWindow && draggedIndex !== -1) {
 			const effectiveInsertionIndex = draggedIndex < insertionIndex ? insertionIndex - 1 : insertionIndex;
@@ -120,7 +122,7 @@ export class DragDropManager {
 				for (let i = effectiveInsertionIndex; i < draggedIndex; i++) {
 					const el = tabs[i];
 					if (el && !this.draggedTabIds.includes(Number(el.dataset.tab))) {
-						nextShifted.set(el, 'shift-down');
+						nextShifted.set(el, styles.shiftDown);
 					}
 				}
 			} else if (effectiveInsertionIndex > draggedIndex) {
@@ -128,7 +130,7 @@ export class DragDropManager {
 				for (let i = draggedIndex + 1; i <= effectiveInsertionIndex; i++) {
 					const el = tabs[i];
 					if (el && !this.draggedTabIds.includes(Number(el.dataset.tab))) {
-						nextShifted.set(el, 'shift-up');
+						nextShifted.set(el, styles.shiftUp);
 					}
 				}
 			}
@@ -137,7 +139,7 @@ export class DragDropManager {
 			for (let i = insertionIndex; i < tabs.length; i++) {
 				const el = tabs[i];
 				if (el) {
-					nextShifted.set(el, 'shift-down');
+					nextShifted.set(el, styles.shiftDown);
 				}
 			}
 		}
@@ -146,20 +148,20 @@ export class DragDropManager {
 		for (const el of this.shiftedElements) {
 			if (!nextShifted.has(el)) {
 				delete el.dataset.shift;
-				el.classList.remove('shift-up', 'shift-down');
+				el.classList.remove(styles.shiftUp, styles.shiftDown);
 			}
 		}
 
 		for (const [el, shift] of nextShifted) {
-			const shiftVal = shift === 'shift-up' ? 'up' : 'down';
+			const shiftVal = shift === styles.shiftUp ? 'up' : 'down';
 			if (el.dataset.shift !== shiftVal) {
 				el.dataset.shift = shiftVal;
-				if (shift === 'shift-up') {
-					el.classList.add('shift-up');
-					el.classList.remove('shift-down');
+				if (shift === styles.shiftUp) {
+					el.classList.add(styles.shiftUp);
+					el.classList.remove(styles.shiftDown);
 				} else {
-					el.classList.add('shift-down');
-					el.classList.remove('shift-up');
+					el.classList.add(styles.shiftDown);
+					el.classList.remove(styles.shiftUp);
 				}
 			}
 		}
@@ -202,17 +204,17 @@ export class DragDropManager {
 		const allModified = new Set([...this.shiftedElements, ...this.draggedElements]);
 		for (const el of allModified) {
 			el.dataset.noTransition = 'true';
-			el.classList.add('no-transition');
+			el.classList.add(styles.noTransition);
 			delete el.dataset.shift;
 			delete el.dataset.dragging;
-			el.classList.remove('shift-up', 'shift-down', 'dragging');
+			el.classList.remove(styles.shiftUp, styles.shiftDown, styles.dragging);
 		}
 
 		requestAnimationFrame(() => {
 			requestAnimationFrame(() => {
 				for (const el of allModified) {
 					delete el.dataset.noTransition;
-					el.classList.remove('no-transition');
+					el.classList.remove(styles.noTransition);
 				}
 			});
 		});
@@ -239,7 +241,7 @@ export class DragDropManager {
 	clearShifts() {
 		for (const el of this.shiftedElements) {
 			delete el.dataset.shift;
-			el.classList.remove('shift-up', 'shift-down');
+			el.classList.remove(styles.shiftUp, styles.shiftDown);
 		}
 		this.shiftedElements.clear();
 		this.activeTargetId = null;
@@ -254,14 +256,14 @@ export class DragDropManager {
 
 		for (const el of this.draggedElements) {
 			delete el.dataset.dragging;
-			el.classList.remove('dragging');
+			el.classList.remove(styles.dragging);
 		}
 		this.draggedElements.clear();
 
 		for (const el of this.shiftedElements) {
 			delete el.dataset.shift;
 			delete el.dataset.noTransition;
-			el.classList.remove('shift-up', 'shift-down', 'no-transition');
+			el.classList.remove(styles.shiftUp, styles.shiftDown, styles.noTransition);
 		}
 		this.shiftedElements.clear();
 

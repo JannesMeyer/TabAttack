@@ -1,10 +1,12 @@
 import { resolve } from 'node:path';
+import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig(({ mode }) => ({
 	root: resolve(import.meta.dirname, 'src'),
 	base: './',
 	publicDir: false,
+	plugins: [vanillaExtractPlugin()],
 	build: {
 		outDir: resolve(import.meta.dirname, 'dist'),
 		// Static icons, translations, and the manifest are maintained in dist.
