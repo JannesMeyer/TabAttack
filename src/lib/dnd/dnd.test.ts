@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'vitest';
 import { MIME_TYPE } from './constants';
 import { createDragGhost } from './dragGhost';
 
@@ -8,7 +8,7 @@ describe('dnd library', () => {
 	});
 
 	test('creates drag ghost element', () => {
-		// Mock minimal DOM for headless bun test
+		// Mock minimal DOM for Node test environment
 		const mockElement = {
 			className: '',
 			style: {} as Record<string, string>,

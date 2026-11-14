@@ -1,0 +1,6 @@
+patchedDependencies:
+  '@types/chrome@0.3.7': patches/@types%2Fchrome@0.3.7.patch
+
+allowBuilds:
+  dprint: true
+  esbuild: true

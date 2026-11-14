@@ -1,0 +1,24 @@
+diff --git a/index.d.ts b/index.d.ts
+index 2aa9276c702bc762e715f4b4662b2dfb4469faa0..bc91d06433ab83bad3d152375b4cbd43d594f237 100644
+--- a/index.d.ts
++++ b/index.d.ts
+@@ -11,19 +11,8 @@ type SetPartial<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
+ interface Window {
+     chrome: typeof chrome;
+ 
+-    /**
+-     * Cross-browser alias of {@link chrome}.
+-     * @since Chrome 148 (Chrome 152 for extensions declaring a `devtools_page` in manifest)
+-     */
+-    browser: typeof chrome;
+ }
+ 
+-/**
+- * Cross-browser alias of {@link chrome}.
+- * @since Chrome 148 (Chrome 152 for extensions declaring a `devtools_page` in manifest)
+- */
+-declare var browser: typeof chrome;
+-
+ declare namespace chrome {
+     ////////////////////
+     // Accessibility Features

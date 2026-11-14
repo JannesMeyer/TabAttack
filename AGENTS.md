@@ -4,19 +4,16 @@ Browser extension for managing tabs. Targets both Chrome and Firefox.
 
 ## Tooling
 
-- **Package manager**: `bun` (not npm/npx). Use `bun add`, `bun remove`, `bun tsc`, `bun run <script>`.
-- **Bundler**: `bun build` (see `bundle` script in package.json)
-- **Type checking**: `bun tsc`
-- **Dev server**: `bun run start`
+- **Package manager**: `pnpm`. Use `pnpm install`, `pnpm remove`, `pnpm exec tsc`, `pnpm run <script>`.
+- **Bundler**: Vite (`vite.config.ts`) (see `bundle` script in package.json)
+- **Type checking**: `pnpm exec tsc`
+- **Tests**: `pnpm test` (Vitest)
+- **Dev server**: `pnpm start`
 
 Do NOT run the formatter (`dprint` and/or `fmt`) because it will invalidate your file cache. Also don't run the `bundle` script, because I am running the dev server in the background.
 
-Do NOT commit to git. I do the commits.
-
 ## Code style
 
-- Tabs for indentation
-- TypeScript strict mode with `noUnusedLocals`, `noUnusedParameters`, `noUncheckedIndexedAccess`
 - Use `type` imports (`import type { ... }`) due to `verbatimModuleSyntax`
 
 ## Drag and drop (Native HTML5 Drag and Drop)

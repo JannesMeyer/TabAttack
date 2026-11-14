@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { version } from '../package.json';
+import packageJson from '../package.json' with { type: 'json' };
 import type { ActionType } from './lib/Theme';
 
 export type Command = Exclude<keyof typeof commands, `_${string}`>;
@@ -40,7 +40,7 @@ const commands = {
 
 const manifest: chrome.runtime.ManifestV3 = {
 	manifest_version: 3,
-	version,
+	version: packageJson.version,
 	name: '__MSG_ext_name__',
 	description: '__MSG_ext_description__',
 	default_locale: 'en',

@@ -12,13 +12,19 @@ Get the extension here:
 Install the dependencies:
 
 ```bash
-bun install
+pnpm install
+```
+
+Rebuild the extension in `dist` as you edit:
+
+```bash
+pnpm start
 ```
 
 Build for Firefox:
 
 ```bash
-bun build:firefox
+pnpm run build:firefox
 ```
 
 ## Debugging with React DevTools
@@ -26,13 +32,13 @@ bun build:firefox
 Install:
 
 ```bash
-npm install -g electron react-devtools
+pnpm add -g electron react-devtools
 ```
 
 Launch React DevTools:
 
 ```sh
-electron $(npm root -g)/react-devtools/app
+electron $(pnpm root -g)/react-devtools/app
 ```
 
 Insert the script tag on the page you want to debug:
@@ -41,8 +47,7 @@ Insert the script tag on the page you want to debug:
 <script src="http://localhost:8097"></script>
 ```
 
-Temporarily allow connections in CSP (manifest.json) and rebuild the manifest for your current browser with the appropriate `bun build:` command.
-
+Temporarily allow connections in CSP (manifest.json) and rebuild the manifest for your current browser with the appropriate `pnpm run build:` command.
 
 ## Firefox keyboard shortcuts
 

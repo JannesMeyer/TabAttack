@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'vitest';
 import { CHROME_THEMES, DARK_BLUE, DARK_GREY, LIGHT_BLUE, LIGHT_GREY } from './chromeThemes';
 
 describe('Chrome themes', () => {
