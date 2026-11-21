@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useCallback } from 'react';
+
 import { MIME_TYPE } from './constants';
 import { useDndManager } from './DndContext';
 import type { ActiveDropTarget, TabDragPayload } from './types';
@@ -16,23 +17,33 @@ export function useDroppable({ tab, disabled = false, onDrop }: UseDroppableOpti
 	const manager = useDndManager();
 
 	return {
-		onDragOver: useCallback((ev: React.DragEvent<HTMLElement>) => {
-			if (disabled || !ev.dataTransfer.types.includes(MIME_TYPE)) return;
-			ev.preventDefault();
-			ev.dataTransfer.dropEffect = 'move';
-			if (tab) manager.previewTab(ev, tab);
-		}, [disabled, manager, tab]),
-		onDragLeave: useCallback((ev: React.DragEvent<HTMLElement>) => {
-			if (!tab && !ev.currentTarget.contains(ev.relatedTarget as Node)) {
-				manager.clearPreview();
-			}
-		}, [manager, tab]),
-		onDrop: useCallback((ev: React.DragEvent<HTMLElement>) => {
-			if (disabled || (!tab && ev.target !== ev.currentTarget)) return;
-			ev.preventDefault();
-			ev.stopPropagation();
-			manager.drop(ev.dataTransfer, (payload, target) =>
-				onDrop(payload, tab && target?.id !== tab.id ? { id: tab.id, position: 'bottom' } : target));
-		}, [disabled, manager, onDrop, tab]),
+		onDragOver: useCallback(
+			(ev: React.DragEvent<HTMLElement>) => {
+				if (disabled || !ev.dataTransfer.types.includes(MIME_TYPE)) return;
+				ev.preventDefault();
+				ev.dataTransfer.dropEffect = 'move';
+				if (tab) manager.previewTab(ev, tab);
+			},
+			[disabled, manager, tab],
+		),
+		onDragLeave: useCallback(
+			(ev: React.DragEvent<HTMLElement>) => {
+				if (!tab && !ev.currentTarget.contains(ev.relatedTarget as Node)) {
+					manager.clearPreview();
+				}
+			},
+			[manager, tab],
+		),
+		onDrop: useCallback(
+			(ev: React.DragEvent<HTMLElement>) => {
+				if (disabled || (!tab && ev.target !== ev.currentTarget)) return;
+				ev.preventDefault();
+				ev.stopPropagation();
+				manager.drop(ev.dataTransfer, (payload, target) =>
+					onDrop(payload, tab && target?.id !== tab.id ? { id: tab.id, position: 'bottom' } : target),
+				);
+			},
+			[disabled, manager, onDrop, tab],
+		),
 	};
 }

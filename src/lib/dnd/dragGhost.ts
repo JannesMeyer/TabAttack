@@ -8,7 +8,7 @@ export function createDragGhost(tabIds: number[], fallbackElement?: HTMLElement 
 		return {} as HTMLElement;
 	}
 
-	const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
+	const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
 	const iconSize = 16;
 	const gap = 6;
 	const padX = 10;

@@ -1,4 +1,5 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vite-plus/test';
+
 import Preferences from './Preferences';
 
 test('persists local changes without writing storage updates back', async () => {

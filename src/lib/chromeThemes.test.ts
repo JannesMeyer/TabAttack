@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
+
 import { CHROME_THEMES, DARK_BLUE, DARK_GREY, LIGHT_BLUE, LIGHT_GREY } from './chromeThemes';
 
 describe('Chrome themes', () => {

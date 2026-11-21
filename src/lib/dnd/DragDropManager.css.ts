@@ -1,4 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css';
+
 import { tab } from '../../popup/popup.css';
 
 export const noTransition = style({});

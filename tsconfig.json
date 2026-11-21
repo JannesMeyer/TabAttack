@@ -1,18 +1,18 @@
 {
-  "compilerOptions": {
-    "rootDir": ".",
-    "jsx": "react",
-    "noEmit": true,
-    "moduleResolution": "bundler",
-    "module": "preserve",
-    "verbatimModuleSyntax": true,
-    "erasableSyntaxOnly": true,
-    "types": ["chrome", "firefox-webext-browser", "node"],
+	"compilerOptions": {
+		"rootDir": ".",
+		"jsx": "react",
+		"noEmit": true,
+		"moduleResolution": "bundler",
+		"module": "preserve",
+		"verbatimModuleSyntax": true,
+		"erasableSyntaxOnly": true,
+		"types": ["chrome", "firefox-webext-browser", "node"],
 
-    // Lint
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noUncheckedIndexedAccess": true,
-  },
-  "include": ["src", "vite.config.ts"]
+		// Lint
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noUncheckedIndexedAccess": true
+	},
+	"include": ["src", "vite.config.ts"]
 }

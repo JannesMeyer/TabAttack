@@ -45,7 +45,7 @@ export default class Icon {
 		const maxTabs = Math.min(total, cols * rows);
 		for (let i = 0; i < maxTabs; i++) {
 			const col = Math.floor(i / rows);
-			const row = (rows - 1) - (i % rows);
+			const row = rows - 1 - (i % rows);
 
 			const x = startX + col * (tabW + gap);
 			const y = startY + row * (tabH + gap);

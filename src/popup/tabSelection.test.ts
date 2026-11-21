@@ -1,4 +1,5 @@
-import { expect, test } from 'vitest';
+import { expect, test } from 'vite-plus/test';
+
 import { clearSelection, selection, selectTabRange, toggleTabSelection } from './tabSelection';
 
 test('manages tab selection and ranges', () => {

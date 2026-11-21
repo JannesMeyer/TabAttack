@@ -1,5 +1,6 @@
 import { proxy } from 'valtio/vanilla';
 import { proxyMap } from 'valtio/vanilla/utils';
+
 import { throwError } from '../lib/throwError';
 
 type Window = Required<Pick<chrome.windows.Window, 'id' | 'type' | 'incognito'>>;
@@ -42,7 +43,7 @@ export class TabStore {
 
 	constructor() {
 		if (typeof chrome !== 'undefined') {
-			chrome.windows.getCurrent().then(({ id }) => this.state.initialWindowId = id);
+			chrome.windows.getCurrent().then(({ id }) => (this.state.initialWindowId = id));
 			this.initialize();
 		}
 	}
@@ -51,7 +52,10 @@ export class TabStore {
 		const windows = await chrome.windows.getAll({ populate: true });
 		for (const { id = throwError(), type = throwError(), incognito, tabs = [] } of windows) {
 			this.state.windows.set(id, { id, type, incognito });
-			this.state.tabOrder.set(id, tabs.map(t => t.id));
+			this.state.tabOrder.set(
+				id,
+				tabs.map(t => t.id),
+			);
 			for (const t of tabs) {
 				const tabId = t.id ?? throwError();
 				const tab = createTab(t);
@@ -66,7 +70,10 @@ export class TabStore {
 			// console.debug('window created', id);
 			this.state.windows.set(id, { id, type, incognito });
 			if (tabs) {
-				this.state.tabOrder.set(id, tabs.map(t => t.id));
+				this.state.tabOrder.set(
+					id,
+					tabs.map(t => t.id),
+				);
 			}
 		});
 
@@ -102,7 +109,10 @@ export class TabStore {
 		chrome.tabs.onDetached.addListener((tabId, info) => {
 			// console.debug('tab detached', tabId, info);
 			const tabOrder = this.state.tabOrder.get(info.oldWindowId) ?? throwError();
-			this.state.tabOrder.set(info.oldWindowId, tabOrder.filter(id => id !== tabId));
+			this.state.tabOrder.set(
+				info.oldWindowId,
+				tabOrder.filter(id => id !== tabId),
+			);
 		});
 
 		chrome.tabs.onAttached.addListener((tabId, info) => {
@@ -138,7 +148,7 @@ export class TabStore {
 function getOrInsert<K, V>(map: Map<K, V>, key: K, defaultValue: V) {
 	let value = map.get(key);
 	if (value == null) {
-		map.set(key, value = defaultValue);
+		map.set(key, (value = defaultValue));
 	}
 	return value;
 }

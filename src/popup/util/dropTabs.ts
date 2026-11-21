@@ -1,6 +1,6 @@
-import { clearSelection } from '../tabSelection';
 import type { ActiveDropTarget, TabDragPayload } from '../../lib/dnd';
 import type { TabStore } from '../../lib/TabStore';
+import { clearSelection } from '../tabSelection';
 import { calculateDropIndex } from './calculateDropIndex';
 
 export function dropTabs(
@@ -13,13 +13,13 @@ export function dropTabs(
 	const order = store.state.tabOrder.get(windowId) ?? [];
 	const targetIndex = target
 		? calculateDropIndex({
-			order,
-			targetId: target.id,
-			sourceWindowId,
-			targetWindowId: windowId,
-			draggedIds: tabIds,
-			position: target.position,
-		})
+				order,
+				targetId: target.id,
+				sourceWindowId,
+				targetWindowId: windowId,
+				draggedIds: tabIds,
+				position: target.position,
+			})
 		: -1;
 	const index = targetIndex === -1 ? fallbackIndex : targetIndex;
 	if (index === -1) return;

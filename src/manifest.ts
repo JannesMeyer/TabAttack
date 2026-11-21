@@ -44,9 +44,10 @@ const manifest: chrome.runtime.ManifestV3 = {
 	name: '__MSG_ext_name__',
 	description: '__MSG_ext_description__',
 	default_locale: 'en',
-	background: target === 'firefox' || target === 'safari'
-		? ({ scripts: ['background.js'], type: 'module' } as any)
-		: { service_worker: 'background.js', type: 'module' },
+	background:
+		target === 'firefox' || target === 'safari'
+			? ({ scripts: ['background.js'], type: 'module' } as any)
+			: { service_worker: 'background.js', type: 'module' },
 	options_ui: { page: 'options.html' },
 	action: {
 		default_icon: 'icons/' + (target === 'firefox' ? 'transparent.png' : 'icon-48.png'),
@@ -64,14 +65,15 @@ const manifest: chrome.runtime.ManifestV3 = {
 		48: 'icons/icon-48.png',
 		96: 'icons/icon-96.png',
 	},
-	sidebar_action: target === 'firefox'
-		? {
-			default_icon: 'icons/transparent.png',
-			default_title: 'Tabs',
-			default_panel: sidebar,
-			open_at_install: false,
-		} satisfies browser._manifest._WebExtensionManifestSidebarAction
-		: undefined,
+	sidebar_action:
+		target === 'firefox'
+			? ({
+					default_icon: 'icons/transparent.png',
+					default_title: 'Tabs',
+					default_panel: sidebar,
+					open_at_install: false,
+				} satisfies browser._manifest._WebExtensionManifestSidebarAction)
+			: undefined,
 	side_panel: target === 'chrome' ? { default_path: sidebar } : undefined,
 	commands,
 };

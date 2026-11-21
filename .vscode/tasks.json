@@ -1,24 +1,15 @@
 {
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "TypeScript",
-      "type": "npm",
-      "script": "ts-watch",
-      "isBackground": true,
-      "problemMatcher": "$tsc-watch",
-      "presentation": { "reveal": "never" },
-      "runOptions": { "runOn": "folderOpen" }
-    },
-    {
-      "label": "Build",
-      "type": "npm",
-      "script": "start",
-      "group": "build",
-      "isBackground": true,
-      "presentation": { "reveal": "silent" },
-      "runOptions": { "runOn": "folderOpen" },
-      "problemMatcher": []
-    }
-  ]
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build",
+			"type": "npm",
+			"script": "start",
+			"group": "build",
+			"isBackground": true,
+			"presentation": { "reveal": "silent" },
+			"runOptions": { "runOn": "folderOpen" },
+			"problemMatcher": []
+		}
+	]
 }

@@ -1,12 +1,26 @@
-import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import { resolve } from 'node:path';
-import { defineConfig } from 'vitest/config';
+
+import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
+import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig(({ mode }) => ({
+	fmt: {
+		useTabs: true,
+		singleQuote: true,
+		printWidth: 150,
+		arrowParens: 'avoid',
+		ignorePatterns: ['fixtures'],
+		sortImports: true,
+	},
+	lint: {
+		jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+		rules: { 'vite-plus/prefer-vite-plus-imports': 'error' },
+		options: { typeAware: true, typeCheck: true },
+	},
 	root: resolve(import.meta.dirname, 'src'),
 	base: './',
 	publicDir: false,
-	plugins: [vanillaExtractPlugin()],
+	plugins: lazyPlugins(() => [vanillaExtractPlugin()]),
 	test: {
 		server: {
 			deps: {

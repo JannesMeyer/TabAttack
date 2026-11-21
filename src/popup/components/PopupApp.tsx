@@ -1,16 +1,18 @@
 import React from 'react';
 import { useSnapshot } from 'valtio';
+
 import { DndProvider } from '../../lib/dnd';
 import { useTabStore } from '../../lib/TabStoreContext';
 import { useShortcut } from '../../lib/useShortcut';
 import { actionType } from '../popup';
-import * as sharedStyles from '../popup.css';
-import * as styles from './PopupApp.css';
 import { ScrollToActive } from './ScrollToActive';
 import { SearchResults } from './SearchResults';
 import { TabContextMenuProvider, useTabContextMenu } from './TabContextMenuContext';
 import { TabOverlayMenu } from './TabOverlayMenu';
 import { Window } from './Window';
+
+import * as sharedStyles from '../popup.css';
+import * as styles from './PopupApp.css';
 
 export function PopupApp() {
 	return (
@@ -49,44 +51,59 @@ function PopupAppContent() {
 	const inputShortcutOptions = { enabled: shortcutsEnabled, allowInInput: true };
 
 	// Prevent browser dialogs for shortcuts that might be used to open the popup in the first place.
-	useShortcut('s', ev => {
-		if (ev.ctrlKey || ev.metaKey) {
-			focusTab(1);
-			return true;
-		}
-	}, { enabled: shortcutsEnabled && actionType === 'popup', allowInInput: true });
+	useShortcut(
+		's',
+		ev => {
+			if (ev.ctrlKey || ev.metaKey) {
+				focusTab(1);
+				return true;
+			}
+		},
+		{ enabled: shortcutsEnabled && actionType === 'popup', allowInInput: true },
+	);
 
 	useShortcut('ArrowDown', () => focusTab(1), inputShortcutOptions);
 	useShortcut('ArrowUp', () => focusTab(-1), inputShortcutOptions);
 	useShortcut('j', () => focusTab(1), shortcutOptions);
 	useShortcut('k', () => focusTab(-1), shortcutOptions);
-	useShortcut(['ArrowRight', ' ', 'l'], () => {
-		const tab = getFocusedTab();
-		if (!tab) {
-			return;
-		}
-		const { tab: tabData, window: windowData } = tab.dataset;
-		const tabId = asNumber(tabData);
-		const windowId = asNumber(windowData);
-		if (tabId != null && windowId != null) {
-			openContextMenu({ tabId, windowId, anchorY: tab.getBoundingClientRect().top });
-			return true;
-		}
-	}, shortcutOptions);
+	useShortcut(
+		['ArrowRight', ' ', 'l'],
+		() => {
+			const tab = getFocusedTab();
+			if (!tab) {
+				return;
+			}
+			const { tab: tabData, window: windowData } = tab.dataset;
+			const tabId = asNumber(tabData);
+			const windowId = asNumber(windowData);
+			if (tabId != null && windowId != null) {
+				openContextMenu({ tabId, windowId, anchorY: tab.getBoundingClientRect().top });
+				return true;
+			}
+		},
+		shortcutOptions,
+	);
 	useShortcut(['/', 'f'], () => focus('input'), shortcutOptions);
-	useShortcut('d', () => {
-		const id = asNumber(getData(document.activeElement)?.tab);
-		if (id != null) {
-			chrome.tabs.remove(id);
-			return true;
-		}
-	}, shortcutOptions);
+	useShortcut(
+		'd',
+		() => {
+			const id = asNumber(getData(document.activeElement)?.tab);
+			if (id != null) {
+				chrome.tabs.remove(id);
+				return true;
+			}
+		},
+		shortcutOptions,
+	);
 
-	const sortedWindows = React.useMemo(() =>
-		Array.from(windows.values())
-			.filter(w => w.type === 'normal')
-			.map(w => w.id)
-			.sort((a, b) => Number(b === initialWindowId) - Number(a === initialWindowId) || b - a), [windows, initialWindowId]);
+	const sortedWindows = React.useMemo(
+		() =>
+			Array.from(windows.values())
+				.filter(w => w.type === 'normal')
+				.map(w => w.id)
+				.sort((a, b) => Number(b === initialWindowId) - Number(a === initialWindowId) || b - a),
+		[windows, initialWindowId],
+	);
 	return (
 		<>
 			<div className={styles.search}>
@@ -116,11 +133,7 @@ function PopupAppContent() {
 				/>
 			</div>
 			<ScrollToActive />
-			<DndProvider>
-				{searchQuery
-					? <SearchResults windows={sortedWindows} query={searchQuery} />
-					: <Window id={initialWindowId ?? -1} />}
-			</DndProvider>
+			<DndProvider>{searchQuery ? <SearchResults windows={sortedWindows} query={searchQuery} /> : <Window id={initialWindowId ?? -1} />}</DndProvider>
 			{target && <TabOverlayMenu key={`${target.windowId}:${target.tabId}`} target={target} onClose={closeContextMenu} />}
 		</>
 	);
@@ -130,7 +143,7 @@ const tabClassName = sharedStyles.tab;
 
 function getFocusedTab() {
 	const { activeElement } = document;
-	return activeElement?.classList.contains(tabClassName) ? activeElement as HTMLElement : undefined;
+	return activeElement?.classList.contains(tabClassName) ? (activeElement as HTMLElement) : undefined;
 }
 
 function getData(el: Element | null) {
@@ -163,7 +176,7 @@ function focusTab(to: number, opts?: { absolute?: boolean }) {
 	}
 	const focusable = document.querySelectorAll<HTMLElement>(`.${sharedStyles.tab}`);
 	const i = Array.prototype.indexOf.call(focusable, focused);
-	const next = focusable[opts?.absolute ? to : ((focusable.length + i + to) % focusable.length)];
+	const next = focusable[opts?.absolute ? to : (focusable.length + i + to) % focusable.length];
 	if (!next) {
 		return false;
 	}

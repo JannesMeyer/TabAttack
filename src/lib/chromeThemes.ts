@@ -77,11 +77,7 @@ function rgb(r: number, g: number, b: number): string {
  * Derives theme colors from a seed color and scheme variant.
  * @see https://chromium.googlesource.com/chromium/src/+/main/chrome/browser/ui/webui/cr_components/theme_color_picker/theme_color_picker_handler.cc
  */
-function generateTheme(
-	seedHex: string,
-	isDark: boolean,
-	variant: Variant,
-): ChromeTheme {
+function generateTheme(seedHex: string, isDark: boolean, variant: Variant): ChromeTheme {
 	const { primaryPalette, secondaryPalette, neutralPalette, neutralVariantPalette } = generatePalettes(seedHex, variant);
 	if (isDark) {
 		return {

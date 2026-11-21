@@ -1,8 +1,9 @@
-import * as sharedStyles from '../../popup/popup.css';
 import { MIME_TYPE } from './constants';
-import * as styles from './DragDropManager.css';
 import { createDragGhost, setNativeDragGhost } from './dragGhost';
 import type { ActiveDropTarget, DropPosition, TabDragPayload } from './types';
+
+import * as sharedStyles from '../../popup/popup.css';
+import * as styles from './DragDropManager.css';
 
 export class DragDropManager {
 	private source: { windowId: number; tabIds: Set<number> } | null = null;
@@ -12,11 +13,7 @@ export class DragDropManager {
 	private shiftedElements = new Set<HTMLElement>();
 	private draggedElements = new Set<HTMLElement>();
 
-	startDrag(
-		{ dataTransfer, currentTarget }: { dataTransfer: DataTransfer; currentTarget: HTMLElement },
-		payload: TabDragPayload,
-		url?: string,
-	) {
+	startDrag({ dataTransfer, currentTarget }: { dataTransfer: DataTransfer; currentTarget: HTMLElement }, payload: TabDragPayload, url?: string) {
 		this.reset();
 		const source = { windowId: payload.sourceWindowId, tabIds: new Set(payload.tabIds) };
 		this.source = source;
@@ -46,10 +43,7 @@ export class DragDropManager {
 		setTimeout(applyDragging, 0);
 	}
 
-	previewTab(
-		{ currentTarget, clientY }: { currentTarget: HTMLElement; clientY: number },
-		{ id, windowId }: { id: number; windowId: number },
-	) {
+	previewTab({ currentTarget, clientY }: { currentTarget: HTMLElement; clientY: number }, { id, windowId }: { id: number; windowId: number }) {
 		if (this.dropTimeout !== null) return;
 
 		const container = currentTarget.closest<HTMLElement>(`.${sharedStyles.activeWindow}`) ?? currentTarget.parentElement;
@@ -106,10 +100,7 @@ export class DragDropManager {
 		this.target = null;
 	}
 
-	drop(
-		dataTransfer: DataTransfer,
-		onDrop: (payload: TabDragPayload, target: ActiveDropTarget | null) => 'complete' | void,
-	) {
+	drop(dataTransfer: DataTransfer, onDrop: (payload: TabDragPayload, target: ActiveDropTarget | null) => 'complete' | void) {
 		const raw = dataTransfer.getData(MIME_TYPE);
 		this.source = null;
 		// Keep the preview until the browser's tab order reaches the UI, with a timeout if it never changes.

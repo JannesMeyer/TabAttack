@@ -1,4 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css';
+
 import { active, favicon, selectionCount, tab, title } from '../popup.css';
 
 export const discarded = style({});
@@ -84,4 +85,18 @@ globalStyle(`.${tab} .${windowIndicator}`, {
 	display: 'flex',
 	alignItems: 'center',
 	opacity: '0.35',
+});
+
+export const closeButton = style({
+	position: 'absolute',
+	insetInlineEnd: 16,
+	top: '50%',
+	transform: 'translateY(-50%)',
+	width: 24,
+	height: 24,
+	opacity: 0,
+	pointerEvents: 'none',
+	selectors: {
+		[`${tab}:hover > &`]: { opacity: 1, pointerEvents: 'auto' },
+	},
 });

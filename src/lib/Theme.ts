@@ -30,9 +30,7 @@ export class Theme {
 				const background = colors?.ntp_background;
 				const surface = rgba(background);
 				const toolbarText = rgba(colors?.toolbar_text);
-				const alternate = surface && toolbarText?.[3] === 1 && isDarkColor(toolbarText) !== isDarkColor(surface)
-					? colors?.toolbar_text
-					: 'Canvas';
+				const alternate = surface && toolbarText?.[3] === 1 && isDarkColor(toolbarText) !== isDarkColor(surface) ? colors?.toolbar_text : 'Canvas';
 				this.colors.main_background = getThemeColor(background, {
 					background,
 					alternate,
@@ -46,9 +44,7 @@ export class Theme {
 			const frame = rgba(colors?.frame);
 			const toolbar = opaqueBackground(rgba(colors?.toolbar), frame);
 			const alpenglow = isAlpenglow(theme);
-			const alternateFrame = toolbar && frame?.[3] === 1 && isDarkColor(frame) === isDarkColor(toolbar)
-				? colors?.frame
-				: undefined;
+			const alternateFrame = toolbar && frame?.[3] === 1 && isDarkColor(frame) === isDarkColor(toolbar) ? colors?.frame : undefined;
 			this.colors.toolbar_text = getThemeColor(icon && [...icon], {
 				background: alpenglow ? '#fff' : icon?.[3] === 1 ? toolbar : undefined,
 				alternate: alpenglow ? 'hsla(271, 100%, 77%, 1)' : alternateFrame,
@@ -74,7 +70,12 @@ type ThemeColor = browser._manifest.ThemeColor;
 
 export function getThemeColor(
 	color: ThemeColor | undefined,
-	{ background, alternate, colorScheme, fallback = '' }: {
+	{
+		background,
+		alternate,
+		colorScheme,
+		fallback = '',
+	}: {
 		background?: ThemeColor;
 		alternate?: ThemeColor;
 		colorScheme?: NonNullable<browser._manifest.ThemeType['properties']>['color_scheme'];
@@ -138,9 +139,7 @@ function rgba(color: browser._manifest.ThemeColor | undefined | null) {
 	if (color == null) {
 		return;
 	}
-	const input = Array.isArray(color)
-		? { r: color[0], g: color[1], b: color[2], a: color[3] ?? 1 }
-		: color;
+	const input = Array.isArray(color) ? { r: color[0], g: color[1], b: color[2], a: color[3] ?? 1 } : color;
 	const parsed = colord(input);
 	if (!parsed.isValid()) {
 		return;

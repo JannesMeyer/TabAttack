@@ -1,13 +1,6 @@
 import React from 'react';
 
-type KeyboardKey =
-	| ' '
-	| 'Enter'
-	| 'ArrowUp'
-	| 'ArrowDown'
-	| 'ArrowRight'
-	| 'Escape'
-	| (string & {});
+type KeyboardKey = ' ' | 'Enter' | 'ArrowUp' | 'ArrowDown' | 'ArrowRight' | 'Escape' | (string & {});
 
 type ShortcutOptions = {
 	enabled?: boolean;
@@ -27,8 +20,11 @@ export function useShortcut(
 			return;
 		}
 		const target = ev.target;
-		if (!options.allowInInput && target instanceof HTMLElement
-			&& (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+		if (
+			!options.allowInInput &&
+			target instanceof HTMLElement &&
+			(target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+		) {
 			return;
 		}
 		const success = callback(ev);

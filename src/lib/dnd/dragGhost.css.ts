@@ -1,4 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css';
+
 import { favicon } from '../../popup/popup.css';
 
 export const tabDragGhost = style({

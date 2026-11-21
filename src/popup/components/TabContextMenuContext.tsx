@@ -25,17 +25,16 @@ export function TabContextMenuProvider({ children }: { children: React.ReactNode
 		setTarget(null);
 	}, []);
 
-	const value = useMemo(() => ({
-		target,
-		openContextMenu,
-		closeContextMenu,
-	}), [target, openContextMenu, closeContextMenu]);
-
-	return (
-		<TabContextMenuContext.Provider value={value}>
-			{children}
-		</TabContextMenuContext.Provider>
+	const value = useMemo(
+		() => ({
+			target,
+			openContextMenu,
+			closeContextMenu,
+		}),
+		[target, openContextMenu, closeContextMenu],
 	);
+
+	return <TabContextMenuContext.Provider value={value}>{children}</TabContextMenuContext.Provider>;
 }
 
 export function useTabContextMenu() {

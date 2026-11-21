@@ -4,7 +4,7 @@ import type { Command } from '../manifest';
 chrome.commands.onCommand.addListener((c, tab) => commands[c as Command](tab));
 
 const commands: Record<Command, (tab: chrome.tabs.Tab | undefined) => unknown> = {
-	sidebar_action: (tab) => {
+	sidebar_action: tab => {
 		if (!tab) {
 			return;
 		}

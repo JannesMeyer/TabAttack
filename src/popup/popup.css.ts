@@ -1,4 +1,3 @@
-// Component classes are exported for typed JSX and imperative DOM references.
 import { globalStyle, style } from '@vanilla-extract/css';
 
 export const defaultPage = style({});

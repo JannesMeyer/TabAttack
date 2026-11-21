@@ -1,8 +1,10 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vite-plus/test';
+
 import { MIME_TYPE } from './constants';
 import { DragDropManager } from './DragDropManager';
-import * as previewStyles from './DragDropManager.css';
 import { createDragGhost } from './dragGhost';
+
+import * as previewStyles from './DragDropManager.css';
 import * as styles from './dragGhost.css';
 
 afterEach(() => {
@@ -88,11 +90,14 @@ describe('dnd library', () => {
 	});
 
 	test.each(['timeout', 'complete', 'invalid'] as const)('cleans up a drop after %s', outcome => {
-		const { tabs: [tab], transfer } = mockDrag();
+		const {
+			tabs: [tab],
+			transfer,
+		} = mockDrag();
 		const manager = new DragDropManager();
 		manager.previewTab({ currentTarget: tab.element, clientY: 100 }, { id: 4, windowId: 1 });
 		transfer.setData(MIME_TYPE, outcome === 'invalid' ? '{' : JSON.stringify({ tabIds: [8], sourceWindowId: 2 }));
-		const onDrop = vi.fn(() => outcome === 'complete' ? 'complete' as const : undefined);
+		const onDrop = vi.fn(() => (outcome === 'complete' ? ('complete' as const) : undefined));
 		manager.drop(transfer, onDrop);
 		if (outcome === 'timeout') {
 			expect(tab.classes.has(previewStyles.shiftDown)).toBe(true);

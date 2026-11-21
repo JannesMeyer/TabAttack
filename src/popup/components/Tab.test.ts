@@ -1,6 +1,7 @@
-import { selection, toggleTabSelection } from '../tabSelection';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vite-plus/test';
+
 import { TabStore } from '../../lib/TabStore';
+import { selection, toggleTabSelection } from '../tabSelection';
 import { calculateDropIndex } from '../util/calculateDropIndex';
 import { dropTabs } from '../util/dropTabs';
 

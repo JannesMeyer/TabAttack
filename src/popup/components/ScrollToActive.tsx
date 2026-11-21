@@ -1,6 +1,8 @@
 import React from 'react';
 import { useSnapshot } from 'valtio';
+
 import { useTabStore } from '../../lib/TabStoreContext';
+
 import * as styles from '../popup.css';
 
 export const ScrollToActive = React.memo(() => {
@@ -14,7 +16,7 @@ export const ScrollToActive = React.memo(() => {
 					block: 'nearest',
 					behavior: 'instant',
 					container: 'nearest',
-				})
+				}),
 			);
 		}
 	}, [activeTab]);

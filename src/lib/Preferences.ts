@@ -31,9 +31,13 @@ export default class Preferences<T extends Record<string, any>> {
 		});
 
 		// Notify synchronously so the storage update guard is still set.
-		subscribe(this.values, () => {
-			if (this.isUpdatingFromStorage) return;
-			this.area.set({ ...this.values });
-		}, true);
+		subscribe(
+			this.values,
+			() => {
+				if (this.isUpdatingFromStorage) return;
+				this.area.set({ ...this.values });
+			},
+			true,
+		);
 	}
 }

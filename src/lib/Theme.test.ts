@@ -1,9 +1,11 @@
+import { readdirSync, readFileSync } from 'node:fs';
+
 import { colord, extend } from 'colord';
 import labPlugin from 'colord/plugins/lab';
 import namesPlugin from 'colord/plugins/names';
 import oklchPlugin from 'colord/plugins/oklch';
-import { readdirSync, readFileSync } from 'node:fs';
-import { afterAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, describe, expect, test, vi } from 'vite-plus/test';
+
 import { resolveLightDark } from './resolveLightDark';
 import { getThemeIconColor, Theme } from './Theme';
 
@@ -21,7 +23,9 @@ const apiTheme: FirefoxTheme = readJson('alpenglow-api-theme.json');
 function loadTheme(theme: FirefoxTheme) {
 	vi.stubGlobal('browser', {
 		theme: {
-			onUpdated: { addListener: (listener: (event: { theme: FirefoxTheme }) => void) => listener({ theme }) },
+			onUpdated: {
+				addListener: (listener: (event: { theme: FirefoxTheme }) => void) => listener({ theme }),
+			},
 			getCurrent: async () => theme,
 		},
 	});
@@ -40,12 +44,13 @@ test('uses Flame’s new tab background in both schemes when Firefox returns its
 });
 const acorn = readdirSync(fixtures, { encoding: 'utf8' })
 	.filter(path => path.startsWith('acorn-') && path.endsWith('-manifest.json'))
-	.map(path => ({ name: path.replace(/^acorn-/, '').replace(/-manifest\.json$/, ''), manifest: readJson(path) as Manifest }));
+	.map(path => ({
+		name: path.replace(/^acorn-/, '').replace(/-manifest\.json$/, ''),
+		manifest: readJson(path) as Manifest,
+	}));
 
 function parse(color: ThemeColor) {
-	const input = Array.isArray(color)
-		? { r: color[0], g: color[1], b: color[2], a: color[3] ?? 1 }
-		: color;
+	const input = Array.isArray(color) ? { r: color[0], g: color[1], b: color[2], a: color[3] ?? 1 } : color;
 	const parsed = colord(input);
 	expect(parsed.isValid(), `Invalid fixture color: ${JSON.stringify(color)}`).toBe(true);
 	return parsed;
@@ -59,7 +64,13 @@ function apiColor(color: ThemeColor | undefined): ThemeColor | undefined {
 	return [r, g, b, a];
 }
 
-const results: { theme: string; light: string; expected: string; generated: string; deltaE: number }[] = [];
+const results: {
+	theme: string;
+	light: string;
+	expected: string;
+	generated: string;
+	deltaE: number;
+}[] = [];
 
 function normalized(theme: FirefoxTheme): FirefoxTheme {
 	const light = theme.colors!;
@@ -108,10 +119,8 @@ test('Alpenglow API response produces the same result as its source manifest', (
 	const fromApi = compare('alpenglow (API)', apiTheme, alpenglow.dark_theme?.colors!);
 	const fromManifest = loadTheme(normalized(alpenglow.theme)).toolbar_text;
 
-	expect(parse(resolveLightDark(fromApi, true)).toRgb())
-		.toEqual(parse(getThemeIconColor(alpenglow.dark_theme?.colors)!).toRgb());
-	expect(parse(resolveLightDark(fromApi, true)).toRgb())
-		.toEqual(parse(resolveLightDark(fromManifest, true)).toRgb());
+	expect(parse(resolveLightDark(fromApi, true)).toRgb()).toEqual(parse(getThemeIconColor(alpenglow.dark_theme?.colors)!).toRgb());
+	expect(parse(resolveLightDark(fromApi, true)).toRgb()).toEqual(parse(resolveLightDark(fromManifest, true)).toRgb());
 });
 
 test.each(['light', 'dark'] as const)('preserves Activist icon colors with an explicit %s scheme', scheme => {

@@ -47,15 +47,28 @@ function decompressMozLz4(buffer) {
 
 function findSessionFile() {
 	const home = os.homedir();
-	const baseDir = path.join(home, 'Library/Application Support/Firefox/Profiles');
-
-	if (!fs.existsSync(baseDir)) {
-		throw new Error(`Firefox profiles directory not found: ${baseDir}`);
+	const firefoxDir = path.join(home, 'Library/Application Support/Firefox');
+	const baseDir = path.join(firefoxDir, 'Profiles');
+	const profilePaths = new Set();
+	try {
+		const ini = fs.readFileSync(path.join(firefoxDir, 'profiles.ini'), 'utf8');
+		for (const section of ini.split(/^\[/m)) {
+			if (!/^Profile\d+\]\s*$/m.test(section.split('\n', 1)[0])) continue;
+			const profile = /^Path=(.+)$/m.exec(section)?.[1].trim();
+			if (profile) profilePaths.add(path.resolve(firefoxDir, profile));
+		}
+	} catch (error) {
+		if (!['ENOENT', 'EACCES', 'EPERM'].includes(error.code)) throw error;
 	}
 
-	const profiles = fs.readdirSync(baseDir);
-	for (const profile of profiles) {
-		const profilePath = path.join(baseDir, profile);
+	function* candidates() {
+		yield* profilePaths;
+		for (const name of fs.readdirSync(baseDir)) {
+			const candidate = path.join(baseDir, name);
+			if (!profilePaths.has(candidate)) yield candidate;
+		}
+	}
+	for (const profilePath of candidates()) {
 		const recovery = path.join(profilePath, 'sessionstore-backups/recovery.jsonlz4');
 		if (fs.existsSync(recovery)) {
 			return recovery;
@@ -72,7 +85,7 @@ function findSessionFile() {
 function main() {
 	const args = process.argv.slice(2);
 	const jsonOutput = args.includes('--json');
-	const sessionFile = args.find((arg) => !arg.startsWith('-')) || findSessionFile();
+	const sessionFile = args.find(arg => !arg.startsWith('-')) || findSessionFile();
 
 	const buffer = fs.readFileSync(sessionFile);
 	const jsonStr = decompressMozLz4(buffer);
@@ -98,4 +111,11 @@ function main() {
 	console.log(`\nTotal Tabs: ${totalTabs}`);
 }
 
-main();
+try {
+	main();
+} catch (error) {
+	if (!['EPERM', 'EACCES'].includes(error.code)) throw error;
+	console.error(`Firefox session access denied: ${error.path}`);
+	console.error('Pass the path to a readable copy: node theme/get_firefox_tabs.js /path/to/recovery.jsonlz4');
+	process.exitCode = 1;
+}

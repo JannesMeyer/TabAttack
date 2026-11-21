@@ -1,4 +1,5 @@
 import { globalStyle, keyframes, style } from '@vanilla-extract/css';
+
 import { favicon, title } from '../popup.css';
 
 const tabOverlayFadeIn = keyframes({
