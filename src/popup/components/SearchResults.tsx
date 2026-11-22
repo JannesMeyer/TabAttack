@@ -1,13 +1,11 @@
+import * as stylex from '@stylexjs/stylex';
 import Fuse from 'fuse.js';
 import React from 'react';
 import { useSnapshot } from 'valtio';
 
-import { cx } from '../../lib/cx';
 import { useTabStore } from '../../lib/TabStoreContext';
 import { Tab } from './Tab';
-
-import * as sharedStyles from '../popup.css';
-import * as styles from './SearchResults.css';
+import { TabList } from './TabList';
 
 export const SearchResults = ({ windows, query }: { windows: number[]; query: string }) => {
 	const store = useTabStore();
@@ -21,7 +19,7 @@ export const SearchResults = ({ windows, query }: { windows: number[]; query: st
 							.get(windowId)
 							?.map(tabId => {
 								const { title, url, audible } = (tabId != null ? tabs.get(tabId) : undefined) ?? {};
-								return { windowId, tabId, title, url, keywords: cx({ audible }) };
+								return { windowId, tabId, title, url, keywords: audible ? 'audible' : '' };
 							})
 							.reverse() ?? [],
 				),
@@ -38,14 +36,24 @@ export const SearchResults = ({ windows, query }: { windows: number[]; query: st
 	);
 	const results = fuse.search(query);
 	return (
-		<div className={sharedStyles.activeWindow}>
+		<TabList>
 			{results.length === 0 ? (
-				<div className={styles.noResults}>No results</div>
+				<div {...stylex.props(styles.noResults)}>No results</div>
 			) : (
 				results.map(({ item: { tabId, windowId }, matches }) => (
 					<Tab key={tabId} tabId={tabId} windowId={windowId} matchIndices={matches?.find(m => m.key === 'title')?.indices} />
 				))
 			)}
-		</div>
+		</TabList>
 	);
 };
+
+const styles = stylex.create({
+	noResults: {
+		color: 'color-mix(in srgb, currentColor 40%, transparent)',
+		textAlign: 'center',
+		fontSize: '1.539rem',
+		lineHeight: '2',
+		paddingBottom: '9px',
+	},
+});

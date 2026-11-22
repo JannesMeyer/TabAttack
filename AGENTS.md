@@ -4,13 +4,14 @@ Browser extension for managing tabs. Targets both Chrome and Firefox.
 
 ## Tooling
 
-- **Package manager**: `pnpm`. Use `pnpm install`, `pnpm remove`, `pnpm exec tsc`, `pnpm run <script>`.
-- **Bundler**: Vite with vanilla-extract (`vite.config.ts`) (see `bundle` script in package.json)
+- **Package manager**: `pnpm`
+- **Bundler**: Vite with StyleX (`vite.config.ts`)
 - **Type checking**: `pnpm exec tsc`
-- **Tests**: `pnpm test` (Vitest)
+- **Tests**: `vpr test`
 - **Dev server**: `pnpm start`
 
-Do NOT run the formatter (`dprint` and/or `fmt`) because it will invalidate your file cache. Also don't run the `bundle` script, because I am running the dev server in the background.
+Do NOT run the formatter (`dprint` and/or `fmt`) because it will invalidate your file cache.
+Do NOT run the `bundle` script, because I am running the dev server in the background.
 
 ## Code style
 

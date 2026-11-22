@@ -3,8 +3,6 @@ import { createRoot } from 'react-dom/client';
 
 import t from '../messages';
 
-import './options.css';
-
 import { ThemePicker } from './components/ThemePicker';
 
 function Options() {

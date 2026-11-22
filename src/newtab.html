@@ -1,6 +1,51 @@
 <!doctype html>
-<html>
+<html data-page="tabs">
 	<head>
+		<link rel="stylesheet" href="./lib/dnd/dragPreview.css" />
+		<style>
+			html[data-page='tabs'] {
+				font: menu;
+				box-sizing: border-box;
+				color-scheme: light dark;
+				background-color: var(--main-background, initial);
+				color: var(--main-text, initial);
+				--accent-color: AccentColor;
+				--accent-color-text: AccentColorText;
+
+				*, *::before, *::after {
+					box-sizing: inherit;
+				}
+
+				&, body, main {
+					height: 100%;
+				}
+
+				body {
+					margin: 0;
+					user-select: none;
+				}
+
+				main {
+					display: flex;
+					flex-direction: column;
+					width: min(100%, max(500px, 60%));
+					margin-inline: auto;
+				}
+
+				&[data-action='default'] {
+					--margin-y: 30px;
+					--margin-x: 30px;
+				}
+
+				&[data-action='popup'] {
+					height: auto;
+
+					body {
+						width: 380px;
+					}
+				}
+			}
+		</style>
 		<title>New Tab</title>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />

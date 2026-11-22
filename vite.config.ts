@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 
-import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
+import stylex from '@stylexjs/unplugin/vite';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig(({ mode }) => ({
@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => ({
 	root: resolve(import.meta.dirname, 'src'),
 	base: './',
 	publicDir: false,
-	plugins: lazyPlugins(() => [vanillaExtractPlugin()]),
+	plugins: lazyPlugins(() => [stylex({ runtimeInjection: false })]),
 	test: {
 		server: {
 			deps: {
@@ -33,6 +33,8 @@ export default defineConfig(({ mode }) => ({
 		outDir: resolve(import.meta.dirname, 'dist'),
 		// Static icons, translations, and the manifest are maintained in dist.
 		emptyOutDir: false,
+		// Both extension pages load the stylesheet that receives the extracted StyleX rules.
+		cssCodeSplit: false,
 		minify: mode === 'production',
 		// Preserve native light-dark() values used by the browser theme integration.
 		cssTarget: ['chrome123', 'firefox120', 'safari17.5'],

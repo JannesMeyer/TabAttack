@@ -5,8 +5,7 @@ import { useDndManager, useDroppable } from '../../lib/dnd';
 import { useTabStore } from '../../lib/TabStoreContext';
 import { dropTabs } from '../util/dropTabs';
 import { Tab } from './Tab';
-
-import * as styles from '../popup.css';
+import { TabList } from './TabList';
 
 export { d as Window };
 const d = React.memo(function Window({ id: windowId }: { id: number }) {
@@ -25,10 +24,10 @@ const d = React.memo(function Window({ id: windowId }: { id: number }) {
 	});
 
 	return (
-		<div tabIndex={-1} className={styles.activeWindow} data-window={windowId} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
+		<TabList tabIndex={-1} data-window={windowId} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
 			{currentOrder?.toReversed().map((tabId, index) => (
 				<Tab key={tabId} tabId={tabId} index={index} windowId={windowId} />
 			))}
-		</div>
+		</TabList>
 	);
 });

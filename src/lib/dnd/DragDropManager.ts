@@ -2,9 +2,6 @@ import { MIME_TYPE } from './constants';
 import { createDragGhost, setNativeDragGhost } from './dragGhost';
 import type { ActiveDropTarget, DropPosition, TabDragPayload } from './types';
 
-import * as sharedStyles from '../../popup/popup.css';
-import * as styles from './DragDropManager.css';
-
 export class DragDropManager {
 	private source: { windowId: number; tabIds: Set<number> } | null = null;
 	private target: ActiveDropTarget | null = null;
@@ -32,7 +29,7 @@ export class DragDropManager {
 			for (const id of source.tabIds) {
 				const el = document.querySelector<HTMLElement>(`[data-tab="${id}"]`);
 				if (el && !this.draggedElements.has(el)) {
-					el.classList.add(styles.dragging);
+					el.dataset.dragging = '';
 					this.draggedElements.add(el);
 				}
 			}
@@ -46,7 +43,7 @@ export class DragDropManager {
 	previewTab({ currentTarget, clientY }: { currentTarget: HTMLElement; clientY: number }, { id, windowId }: { id: number; windowId: number }) {
 		if (this.dropTimeout !== null) return;
 
-		const container = currentTarget.closest<HTMLElement>(`.${sharedStyles.activeWindow}`) ?? currentTarget.parentElement;
+		const container = currentTarget.closest<HTMLElement>('[data-tab-list]') ?? currentTarget.parentElement;
 		if (!container) return;
 		if (this.container?.element !== container) {
 			this.container = { element: container, top: container.getBoundingClientRect().top };
@@ -75,26 +72,23 @@ export class DragDropManager {
 		const shiftUp = draggedIndex !== -1 && draggedIndex < insertionIndex;
 		const start = shiftUp ? draggedIndex + 1 : insertionIndex;
 		const end = draggedIndex === -1 ? tabs.length : shiftUp ? insertionIndex : draggedIndex;
-		const shift = shiftUp ? styles.shiftUp : styles.shiftDown;
+		const shift = shiftUp ? 'up' : 'down';
 		const nextShifted = new Set<HTMLElement>();
 		for (let i = start; i < end; i++) {
 			const tab = tabs.item(i)!;
 			if (draggedIndex !== -1 && localIds?.has(Number(tab.dataset.tab))) continue;
-			if (!tab.classList.contains(shift)) {
-				tab.classList.remove(styles.shiftUp, styles.shiftDown);
-				tab.classList.add(shift);
-			}
+			if (tab.dataset.shift !== shift) tab.dataset.shift = shift;
 			nextShifted.add(tab);
 		}
 		for (const tab of this.shiftedElements) {
-			if (!nextShifted.has(tab)) tab.classList.remove(styles.shiftUp, styles.shiftDown);
+			if (!nextShifted.has(tab)) delete tab.dataset.shift;
 		}
 		this.shiftedElements = nextShifted;
 	}
 
 	clearPreview() {
 		for (const tab of this.shiftedElements) {
-			tab.classList.remove(styles.shiftUp, styles.shiftDown);
+			delete tab.dataset.shift;
 		}
 		this.shiftedElements.clear();
 		this.target = null;
@@ -124,13 +118,13 @@ export class DragDropManager {
 		if (this.dropTimeout === null && this.shiftedElements.size === 0 && this.draggedElements.size === 0) return;
 
 		const modified = new Set([...this.shiftedElements, ...this.draggedElements]);
-		for (const tab of modified) tab.classList.add(styles.noTransition);
+		for (const tab of modified) tab.dataset.noTransition = '';
 		this.reset();
 
 		if (modified.size > 0) {
 			requestAnimationFrame(() => {
 				requestAnimationFrame(() => {
-					for (const tab of modified) tab.classList.remove(styles.noTransition);
+					for (const tab of modified) delete tab.dataset.noTransition;
 				});
 			});
 		}
@@ -147,7 +141,7 @@ export class DragDropManager {
 		}
 		this.clearPreview();
 		for (const tab of this.draggedElements) {
-			tab.classList.remove(styles.dragging);
+			delete tab.dataset.dragging;
 		}
 		this.draggedElements.clear();
 		this.source = null;

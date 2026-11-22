@@ -4,9 +4,6 @@ import { MIME_TYPE } from './constants';
 import { DragDropManager } from './DragDropManager';
 import { createDragGhost } from './dragGhost';
 
-import * as previewStyles from './DragDropManager.css';
-import * as styles from './dragGhost.css';
-
 afterEach(() => {
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
@@ -40,7 +37,9 @@ describe('dnd library', () => {
 		});
 
 		const ghost = createDragGhost([101]);
-		expect(ghost.className).toBe(styles.tabDragGhost);
+		expect(ghost.className).toMatch(/\S/);
+		expect(ghost.style.width).toBe('36px');
+		expect(ghost.style.height).toBe('28px');
 	});
 
 	test('previews a same-window drag in both directions and skips selected rows', () => {
@@ -51,20 +50,20 @@ describe('dnd library', () => {
 		manager.startDrag({ dataTransfer: transfer, currentTarget: last.element }, payload, 'https://example.com');
 		expect(transfer.getData(MIME_TYPE)).toBe(JSON.stringify(payload));
 		expect(transfer.getData('text/plain')).toBe('https://example.com');
-		expect(last.classes.has(previewStyles.dragging)).toBe(true);
-		expect(second.classes.has(previewStyles.dragging)).toBe(true);
+		expect(last.element.dataset.dragging).toBe('');
+		expect(second.element.dataset.dragging).toBe('');
 
 		manager.previewTab({ currentTarget: first.element, clientY: 100 }, { id: 4, windowId: 1 });
-		expect(first.classes.has(previewStyles.shiftDown)).toBe(true);
+		expect(first.element.dataset.shift).toBe('down');
 		manager.previewTab({ currentTarget: last.element, clientY: 219 }, { id: 1, windowId: 1 });
-		expect(first.classes.size).toBe(0);
-		expect(third.classes.has(previewStyles.shiftUp)).toBe(true);
-		expect(last.classes.has(previewStyles.shiftUp)).toBe(false);
+		expect(first.element.dataset).toEqual({ tab: '4' });
+		expect(third.element.dataset.shift).toBe('up');
+		expect(last.element.dataset.shift).not.toBe('up');
 
 		manager.endDrag();
 		for (const frame of frames) frame(0);
 		vi.runAllTimers();
-		expect(tabs.map(tab => tab.classes.size)).toEqual([0, 0, 0, 0]);
+		for (const { element } of tabs) expect(Object.keys(element.dataset)).toEqual(['tab']);
 	});
 
 	test('keeps a cross-window preview until the target window finishes the drop', () => {
@@ -74,18 +73,18 @@ describe('dnd library', () => {
 		const payload = { tabIds: [8, 9], sourceWindowId: 2 };
 		transfer.setData(MIME_TYPE, JSON.stringify(payload));
 		manager.previewTab({ currentTarget: second.element, clientY: 130 }, { id: 3, windowId: 1 });
-		expect(first.classes.size).toBe(0);
-		for (const tab of [second, third, last]) expect(tab.classes.has(previewStyles.shiftDown)).toBe(true);
+		expect(first.element.dataset).toEqual({ tab: '4' });
+		for (const tab of [second, third, last]) expect(tab.element.dataset.shift).toBe('down');
 
 		const onDrop = vi.fn();
 		manager.drop(transfer, onDrop);
 		expect(onDrop).toHaveBeenCalledExactlyOnceWith(payload, { id: 3, position: 'top' });
 		manager.endDrag();
-		expect(second.classes.has(previewStyles.shiftDown)).toBe(true);
+		expect(second.element.dataset.shift).toBe('down');
 		manager.finishDrop();
-		expect([...second.classes]).toEqual([previewStyles.noTransition]);
+		expect(second.element.dataset).toEqual({ tab: '3', noTransition: '' });
 		for (const frame of frames) frame(0);
-		expect(tabs.map(tab => tab.classes.size)).toEqual([0, 0, 0, 0]);
+		for (const { element } of tabs) expect(Object.keys(element.dataset)).toEqual(['tab']);
 		expect(vi.getTimerCount()).toBe(0);
 	});
 
@@ -100,10 +99,10 @@ describe('dnd library', () => {
 		const onDrop = vi.fn(() => (outcome === 'complete' ? ('complete' as const) : undefined));
 		manager.drop(transfer, onDrop);
 		if (outcome === 'timeout') {
-			expect(tab.classes.has(previewStyles.shiftDown)).toBe(true);
+			expect(tab.element.dataset.shift).toBe('down');
 			vi.runAllTimers();
 		}
-		expect(tab.classes.has(previewStyles.shiftDown)).toBe(false);
+		expect(tab.element.dataset.shift).not.toBe('down');
 		expect(onDrop).toHaveBeenCalledTimes(outcome === 'invalid' ? 0 : 1);
 	});
 });
@@ -120,19 +119,13 @@ function mockDrag() {
 		},
 	};
 	const createTab = (id: number, index: number) => {
-		const classes = new Set<string>();
 		const element = {
 			dataset: { tab: String(id) },
-			classList: {
-				add: (name: string) => classes.add(name),
-				contains: (name: string) => classes.has(name),
-				remove: (...names: string[]) => names.forEach(name => classes.delete(name)),
-			},
 			closest: () => container,
 			offsetTop: index * 30,
 			offsetHeight: 30,
 		} as unknown as HTMLElement;
-		return { classes, element };
+		return { element };
 	};
 	const tabs = [createTab(4, 0), createTab(3, 1), createTab(2, 2), createTab(1, 3)] as const;
 	vi.stubGlobal('document', {

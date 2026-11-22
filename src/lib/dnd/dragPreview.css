@@ -1,0 +1,15 @@
+[data-tab][data-no-transition],
+[data-tab][data-dragging] {
+	transition: none !important;
+}
+
+[data-tab][data-dragging] {
+	background-color: transparent !important;
+	color: transparent !important;
+	outline: none !important;
+	box-shadow: none !important;
+}
+
+[data-tab][data-dragging] > * {
+	visibility: hidden;
+}

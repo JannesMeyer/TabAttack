@@ -1,8 +1,8 @@
+import * as stylex from '@stylexjs/stylex';
 import type { RangeTuple } from 'fuse.js';
 import * as React from 'react';
 import { useSnapshot } from 'valtio';
 
-import { cx } from '../../lib/cx';
 import { useDraggable, useDroppable } from '../../lib/dnd';
 import { useTabStore } from '../../lib/TabStoreContext';
 import { actionType } from '../popup';
@@ -15,9 +15,6 @@ import { WindowIcon } from './icons/WindowIcon';
 import { Keycap } from './Keycap';
 import { useTabContextMenu } from './TabContextMenuContext';
 import { TabIcon } from './TabIcon';
-
-import * as sharedStyles from '../popup.css';
-import * as styles from './Tab.css';
 
 const self = location.href;
 
@@ -129,19 +126,13 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 					anchorY: rect.top,
 				});
 			}}
-			className={cx(sharedStyles.tab, {
-				[sharedStyles.active]: active,
-				[styles.selected]: isSelected,
-				[styles.pinned]: tab.pinned,
-				[styles.discarded]: tab.discarded,
-				[styles.attention]: tab.attention,
-				[styles.audible]: tab.audible,
-			})}
+			data-active={active || undefined}
+			{...stylex.props(stylex.defaultMarker(), styles.row, active && styles.active, tab.discarded && styles.discarded, tab.attention && styles.attention)}
 		>
-			<TabIcon className={sharedStyles.favicon} loading={tab.status === 'loading' && tab.url !== self} favIconUrl={tab.favIconUrl} url={tab.url} />
+			<TabIcon data-favicon="" {...stylex.props(styles.favicon)} loading={tab.status === 'loading' && tab.url !== self} favIconUrl={tab.favIconUrl} url={tab.url} />
 			{(tab.audible || tab.mutedInfo?.muted) && (
 				<span
-					className={styles.audibleToggle}
+					{...stylex.props(styles.audibleToggle)}
 					onClick={ev => {
 						ev.preventDefault();
 						ev.stopPropagation();
@@ -151,13 +142,13 @@ const d = React.memo(function Tab({ windowId, tabId = chrome.tabs.TAB_ID_NONE, i
 					{tab.mutedInfo?.muted ? <MutedIcon /> : <AudibleIcon />}
 				</span>
 			)}
-			<span className={sharedStyles.title}>{highlightMatches(tab.title, indices)}</span>
+			<span {...stylex.props(styles.title)}>{highlightMatches(tab.title, indices)}</span>
 			{isOtherWindow && (
-				<span className={styles.windowIndicator}>
+				<span {...stylex.props(styles.windowIndicator)}>
 					<WindowIcon />
 				</span>
 			)}
-			<Keycap className={styles.closeButton} title="Close tab" onClick={() => chrome.tabs.remove(tabId)}>
+			<Keycap xstyle={styles.closeButton} title="Close tab" onClick={() => chrome.tabs.remove(tabId)}>
 				X
 			</Keycap>
 		</button>
@@ -196,3 +187,66 @@ function highlightMatches(text: string | undefined, indices?: readonly RangeTupl
 
 	return elements;
 }
+
+const styles = stylex.create({
+	row: {
+		position: 'relative',
+		display: 'flex',
+		alignItems: 'center',
+		gap: '8px',
+		paddingBlock: '7px',
+		paddingRight: '7px',
+		paddingLeft: '9px',
+		cursor: 'default',
+		transform: {
+			default: 'translateY(0)',
+			':is([data-shift="up"])': 'translateY(-30px)',
+			':is([data-shift="down"])': 'translateY(30px)',
+		},
+		transition: 'transform 200ms cubic-bezier(0.2, 0, 0, 1)',
+		width: '100%',
+		backgroundColor: { default: 'transparent', ':hover': 'hsla(0, 0%, 50%, 0.15)', ':focus-visible': 'var(--accent-color)' },
+		borderStyle: 'none',
+		color: { default: 'inherit', ':focus-visible': 'var(--accent-color-text)' },
+		outline: { default: null, ':focus-visible': 'none' },
+		font: 'inherit',
+	},
+	active: {
+		backgroundColor: { default: 'hsla(0, 0%, 50%, 0.2)', ':hover': 'hsla(0, 0%, 50%, 0.2)', ':focus-visible': 'var(--accent-color)' },
+		outlineColor: { default: null, ':focus-visible': 'var(--accent-color-text)' },
+	},
+	discarded: { color: { default: 'color-mix(in srgb, currentColor 80%, transparent)', ':focus-visible': 'var(--accent-color-text)' } },
+	attention: { backgroundColor: { default: 'red', ':hover': 'red', ':focus-visible': 'var(--accent-color)' } },
+	favicon: {
+		pointerEvents: 'none',
+		flexShrink: '0',
+		display: 'block',
+		width: '16px',
+		height: '16px',
+	},
+	title: {
+		pointerEvents: 'none',
+		whiteSpace: 'nowrap',
+		overflow: 'hidden',
+		textOverflow: 'ellipsis',
+	},
+	windowIndicator: {
+		pointerEvents: 'none',
+		marginLeft: 'auto',
+		flexShrink: '0',
+		display: 'flex',
+		alignItems: 'center',
+		opacity: '0.35',
+	},
+	audibleToggle: { display: 'flex', pointerEvents: 'none' },
+	closeButton: {
+		position: 'absolute',
+		insetInlineEnd: 16,
+		top: '50%',
+		transform: 'translateY(-50%)',
+		width: 24,
+		height: 24,
+		opacity: { default: 0, [stylex.when.ancestor(':hover')]: 1 },
+		pointerEvents: { default: 'none', [stylex.when.ancestor(':hover')]: 'auto' },
+	},
+});
