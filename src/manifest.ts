@@ -90,4 +90,4 @@ if (target === 'firefox') {
 	manifest.commands = Object.fromEntries(Object.entries(commands).map(([k, v]) => [(k as Command) === 'sidebar_action' ? `_execute_${k}` : k, v]));
 }
 
-writeFile(path.join(import.meta.dirname, '../dist/manifest.json'), JSON.stringify(manifest, undefined, 2));
+void writeFile(path.join(import.meta.dirname, '../dist/manifest.json'), JSON.stringify(manifest, undefined, 2));

@@ -43,8 +43,8 @@ export class TabStore {
 
 	constructor() {
 		if (typeof chrome !== 'undefined') {
-			chrome.windows.getCurrent().then(({ id }) => (this.state.initialWindowId = id));
-			this.initialize();
+			void chrome.windows.getCurrent().then(({ id }) => (this.state.initialWindowId = id));
+			void this.initialize();
 		}
 	}
 

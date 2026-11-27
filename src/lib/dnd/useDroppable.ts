@@ -19,10 +19,14 @@ export function useDroppable({ tab, disabled = false, onDrop }: UseDroppableOpti
 	return {
 		onDragOver: useCallback(
 			(ev: React.DragEvent<HTMLElement>) => {
-				if (disabled || !ev.dataTransfer.types.includes(MIME_TYPE)) return;
+				if (disabled || !ev.dataTransfer.types.includes(MIME_TYPE)) {
+					return;
+				}
 				ev.preventDefault();
 				ev.dataTransfer.dropEffect = 'move';
-				if (tab) manager.previewTab(ev, tab);
+				if (tab) {
+					manager.previewTab(ev, tab);
+				}
 			},
 			[disabled, manager, tab],
 		),
@@ -36,7 +40,9 @@ export function useDroppable({ tab, disabled = false, onDrop }: UseDroppableOpti
 		),
 		onDrop: useCallback(
 			(ev: React.DragEvent<HTMLElement>) => {
-				if (disabled || (!tab && ev.target !== ev.currentTarget)) return;
+				if (disabled || (!tab && ev.target !== ev.currentTarget)) {
+					return;
+				}
 				ev.preventDefault();
 				ev.stopPropagation();
 				manager.drop(ev.dataTransfer, (payload, target) =>

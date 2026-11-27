@@ -25,7 +25,9 @@ export class DragDropManager {
 		setNativeDragGhost(dataTransfer, ghost);
 
 		const applyDragging = () => {
-			if (this.source !== source) return;
+			if (this.source !== source) {
+				return;
+			}
 			for (const id of source.tabIds) {
 				const el = document.querySelector<HTMLElement>(`[data-tab="${id}"]`);
 				if (el && !this.draggedElements.has(el)) {
@@ -41,10 +43,14 @@ export class DragDropManager {
 	}
 
 	previewTab({ currentTarget, clientY }: { currentTarget: HTMLElement; clientY: number }, { id, windowId }: { id: number; windowId: number }) {
-		if (this.dropTimeout !== null) return;
+		if (this.dropTimeout !== null) {
+			return;
+		}
 
 		const container = currentTarget.closest<HTMLElement>('[data-tab-list]') ?? currentTarget.parentElement;
-		if (!container) return;
+		if (!container) {
+			return;
+		}
 		if (this.container?.element !== container) {
 			this.container = { element: container, top: container.getBoundingClientRect().top };
 		}
@@ -52,7 +58,9 @@ export class DragDropManager {
 		// Offsets exclude CSS transforms applied by the current preview.
 		const relativeY = clientY - this.container.top + container.scrollTop - currentTarget.offsetTop;
 		const position: DropPosition = relativeY < (currentTarget.offsetHeight || 30) / 2 ? 'top' : 'bottom';
-		if (this.target?.id === id && this.target.position === position) return;
+		if (this.target?.id === id && this.target.position === position) {
+			return;
+		}
 		this.target = { id, position };
 
 		const tabs = container.children as HTMLCollectionOf<HTMLElement>;
@@ -61,11 +69,19 @@ export class DragDropManager {
 		let draggedIndex = -1;
 		for (let i = 0; i < tabs.length; i++) {
 			const tab = tabs.item(i)!;
-			if (tab === currentTarget) targetIndex = i;
-			if (draggedIndex === -1 && localIds?.has(Number(tab.dataset.tab))) draggedIndex = i;
-			if (targetIndex !== -1 && (!localIds || draggedIndex !== -1)) break;
+			if (tab === currentTarget) {
+				targetIndex = i;
+			}
+			if (draggedIndex === -1 && localIds?.has(Number(tab.dataset.tab))) {
+				draggedIndex = i;
+			}
+			if (targetIndex !== -1 && (!localIds || draggedIndex !== -1)) {
+				break;
+			}
 		}
-		if (targetIndex === -1) return;
+		if (targetIndex === -1) {
+			return;
+		}
 
 		// Same-window previews make room by shifting only the rows between the first dragged tab and the insertion point.
 		const insertionIndex = position === 'top' ? targetIndex : targetIndex + 1;
@@ -76,12 +92,18 @@ export class DragDropManager {
 		const nextShifted = new Set<HTMLElement>();
 		for (let i = start; i < end; i++) {
 			const tab = tabs.item(i)!;
-			if (draggedIndex !== -1 && localIds?.has(Number(tab.dataset.tab))) continue;
-			if (tab.dataset.shift !== shift) tab.dataset.shift = shift;
+			if (draggedIndex !== -1 && localIds?.has(Number(tab.dataset.tab))) {
+				continue;
+			}
+			if (tab.dataset.shift !== shift) {
+				tab.dataset.shift = shift;
+			}
 			nextShifted.add(tab);
 		}
 		for (const tab of this.shiftedElements) {
-			if (!nextShifted.has(tab)) delete tab.dataset.shift;
+			if (!nextShifted.has(tab)) {
+				delete tab.dataset.shift;
+			}
 		}
 		this.shiftedElements = nextShifted;
 	}
@@ -98,7 +120,9 @@ export class DragDropManager {
 		const raw = dataTransfer.getData(MIME_TYPE);
 		this.source = null;
 		// Keep the preview until the browser's tab order reaches the UI, with a timeout if it never changes.
-		if (this.dropTimeout !== null) clearTimeout(this.dropTimeout);
+		if (this.dropTimeout !== null) {
+			clearTimeout(this.dropTimeout);
+		}
 		this.dropTimeout = setTimeout(() => this.finishDrop(), 500);
 
 		try {
@@ -115,23 +139,31 @@ export class DragDropManager {
 	}
 
 	finishDrop() {
-		if (this.dropTimeout === null && this.shiftedElements.size === 0 && this.draggedElements.size === 0) return;
+		if (this.dropTimeout === null && this.shiftedElements.size === 0 && this.draggedElements.size === 0) {
+			return;
+		}
 
 		const modified = new Set([...this.shiftedElements, ...this.draggedElements]);
-		for (const tab of modified) tab.dataset.noTransition = '';
+		for (const tab of modified) {
+			tab.dataset.noTransition = '';
+		}
 		this.reset();
 
 		if (modified.size > 0) {
 			requestAnimationFrame(() => {
 				requestAnimationFrame(() => {
-					for (const tab of modified) delete tab.dataset.noTransition;
+					for (const tab of modified) {
+						delete tab.dataset.noTransition;
+					}
 				});
 			});
 		}
 	}
 
 	endDrag() {
-		if (this.dropTimeout === null) this.reset();
+		if (this.dropTimeout === null) {
+			this.reset();
+		}
 	}
 
 	private reset() {

@@ -1,4 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
 import Fuse from 'fuse.js';
 import React from 'react';
 import { useSnapshot } from 'valtio';
@@ -6,6 +5,8 @@ import { useSnapshot } from 'valtio';
 import { useTabStore } from '../../lib/TabStoreContext';
 import { Tab } from './Tab';
 import { TabList } from './TabList';
+
+import styles from './SearchResults.module.css';
 
 export const SearchResults = ({ windows, query }: { windows: number[]; query: string }) => {
 	const store = useTabStore();
@@ -38,7 +39,7 @@ export const SearchResults = ({ windows, query }: { windows: number[]; query: st
 	return (
 		<TabList>
 			{results.length === 0 ? (
-				<div {...stylex.props(styles.noResults)}>No results</div>
+				<div className={styles.noResults}>No results</div>
 			) : (
 				results.map(({ item: { tabId, windowId }, matches }) => (
 					<Tab key={tabId} tabId={tabId} windowId={windowId} matchIndices={matches?.find(m => m.key === 'title')?.indices} />
@@ -47,13 +48,3 @@ export const SearchResults = ({ windows, query }: { windows: number[]; query: st
 		</TabList>
 	);
 };
-
-const styles = stylex.create({
-	noResults: {
-		color: 'color-mix(in srgb, currentColor 40%, transparent)',
-		textAlign: 'center',
-		fontSize: '1.539rem',
-		lineHeight: '2',
-		paddingBottom: '9px',
-	},
-});

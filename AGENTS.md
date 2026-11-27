@@ -4,14 +4,16 @@ Browser extension for managing tabs. Targets both Chrome and Firefox.
 
 ## Tooling
 
-- **Package manager**: `pnpm`
-- **Bundler**: Vite with StyleX (`vite.config.ts`)
-- **Type checking**: `pnpm exec tsc`
-- **Tests**: `vpr test`
-- **Dev server**: `pnpm start`
+- pnpm: `vp install`
+- Vite+ (`vite.config.ts`)
+- CSS Modules
+- Tests: `vp test`
+- Build: `vp build`
+- Type checking: `vp check`
+- Dev server: `vpr start`
 
-Do NOT run the formatter (`dprint` and/or `fmt`) because it will invalidate your file cache.
-Do NOT run the `bundle` script, because I am running the dev server in the background.
+Do not run the formatter (`vp check --fix`) because it will invalidate your file cache.
+Do not run `vp build`, because I am running the dev server in the background.
 
 ## Code style
 

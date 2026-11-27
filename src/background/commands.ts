@@ -8,14 +8,14 @@ const commands: Record<Command, (tab: chrome.tabs.Tab | undefined) => unknown> =
 		if (!tab) {
 			return;
 		}
-		chrome.sidePanel.open({ windowId: tab.windowId });
+		void chrome.sidePanel.open({ windowId: tab.windowId });
 	},
 	pin_tab: async () => {
 		for (const { id, pinned } of await chrome.tabs.query({ lastFocusedWindow: true, highlighted: true })) {
 			if (id == null || id === chrome.tabs.TAB_ID_NONE) {
 				continue;
 			}
-			chrome.tabs.update(id, { pinned: !pinned });
+			void chrome.tabs.update(id, { pinned: !pinned });
 		}
 	},
 	duplicate_tab: async () => {
@@ -23,7 +23,7 @@ const commands: Record<Command, (tab: chrome.tabs.Tab | undefined) => unknown> =
 			if (id == null || id === chrome.tabs.TAB_ID_NONE) {
 				continue;
 			}
-			chrome.tabs.duplicate(id);
+			void chrome.tabs.duplicate(id);
 		}
 	},
 	move_tab_left: () => moveHighlighted(-1),
@@ -50,6 +50,6 @@ async function moveHighlighted(delta: number) {
 		do {
 			index = (tabs.length + index + delta) % tabs.length;
 		} while (tab.pinned !== (tabs[index] ?? throwError()).pinned);
-		chrome.tabs.move(tab.id, { index });
+		void chrome.tabs.move(tab.id, { index });
 	}
 }

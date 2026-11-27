@@ -7,16 +7,20 @@
 				font: menu;
 				box-sizing: border-box;
 				color-scheme: light dark;
-				background-color: var(--main-background, initial);
-				color: var(--main-text, initial);
+				background-color: var(--ntp-background, initial);
+				color: var(--ntp-text, initial);
 				--accent-color: AccentColor;
 				--accent-color-text: AccentColorText;
 
-				*, *::before, *::after {
+				*,
+				*::before,
+				*::after {
 					box-sizing: inherit;
 				}
 
-				&, body, main {
+				&,
+				body,
+				main {
 					height: 100%;
 				}
 
@@ -37,7 +41,14 @@
 					--margin-x: 30px;
 				}
 
+				&[data-action='sidebar'] {
+					background-color: var(--sidebar, initial);
+					color: var(--sidebar-text, initial);
+				}
+
 				&[data-action='popup'] {
+					background-color: var(--popup, initial);
+					color: var(--popup-text, initial);
 					height: auto;
 
 					body {

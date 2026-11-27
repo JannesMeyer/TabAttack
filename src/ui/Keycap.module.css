@@ -1,0 +1,40 @@
+.container {
+	width: 24px;
+	height: 24px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+	color: #36312d;
+	font: bold 10px monospace;
+}
+
+.container::after {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset-inline: 0;
+	top: 50%;
+	height: 19px;
+	border-width: 1px;
+	border-style: solid;
+	border-color: #a29e98;
+	border-bottom-width: 3px;
+	border-radius: 4px;
+	background-color: #f3f1ec;
+	transform: translateY(-50%);
+	transition:
+		transform 70ms ease-out,
+		border-bottom-width 70ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.container::after {
+		transition: none;
+	}
+}
+
+.container:active:hover::after {
+	border-bottom-width: 1px;
+	transform: translateY(calc(-50% + 2px));
+}

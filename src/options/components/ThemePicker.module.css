@@ -1,0 +1,31 @@
+.themeGrid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 8px;
+}
+
+.themeButton {
+	position: relative;
+	border-radius: 16px;
+	border-style: none;
+	cursor: pointer;
+	padding: 12px;
+}
+
+.selectedThemeIndicator {
+	position: absolute;
+	top: -2px;
+	right: -2px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: #0b57d0;
+	color: #ffffff;
+	border-width: 2px;
+	border-style: solid;
+	border-color: light-dark(#ffffff, #282a2d);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}

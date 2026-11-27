@@ -3,3 +3,4 @@
 *.xpi
 node_modules
 dist
+*.css.d.ts

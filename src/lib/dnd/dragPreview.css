@@ -1,3 +1,22 @@
+[data-tab] {
+	transform: translateY(0);
+	transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-tab][data-shift='up'] {
+	transform: translateY(-100%);
+}
+
+[data-tab][data-shift='down'] {
+	transform: translateY(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-tab] {
+		transition: none;
+	}
+}
+
 [data-tab][data-no-transition],
 [data-tab][data-dragging] {
 	transition: none !important;

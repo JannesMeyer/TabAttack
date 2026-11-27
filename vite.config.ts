@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 
-import stylex from '@stylexjs/unplugin/vite';
-import { defineConfig, lazyPlugins } from 'vite-plus';
+import { patchCssModules } from 'vite-css-modules';
+import { defineConfig } from 'vite-plus';
 
 export default defineConfig(({ mode }) => ({
 	fmt: {
@@ -14,13 +14,13 @@ export default defineConfig(({ mode }) => ({
 	},
 	lint: {
 		jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
-		rules: { 'vite-plus/prefer-vite-plus-imports': 'error' },
+		rules: { curly: 'error', 'vite-plus/prefer-vite-plus-imports': 'error' },
 		options: { typeAware: true, typeCheck: true },
 	},
 	root: resolve(import.meta.dirname, 'src'),
 	base: './',
 	publicDir: false,
-	plugins: lazyPlugins(() => [stylex({ runtimeInjection: false })]),
+	plugins: [patchCssModules({ generateSourceTypes: true, declarationMap: true, exportMode: 'default' })],
 	test: {
 		server: {
 			deps: {
@@ -33,10 +33,8 @@ export default defineConfig(({ mode }) => ({
 		outDir: resolve(import.meta.dirname, 'dist'),
 		// Static icons, translations, and the manifest are maintained in dist.
 		emptyOutDir: false,
-		// Both extension pages load the stylesheet that receives the extracted StyleX rules.
-		cssCodeSplit: false,
 		minify: mode === 'production',
-		// Preserve native light-dark() values used by the browser theme integration.
+		// Preserve native light-dark() values
 		cssTarget: ['chrome123', 'firefox120', 'safari17.5'],
 		modulePreload: false,
 		rolldownOptions: {

@@ -62,9 +62,17 @@ export default class Icon {
  * ensuring rows and cols are strictly monotonically non-decreasing.
  */
 function getGridDimensions(total: number): [cols: number, rows: number] {
-	if (total <= 8) return [2, 4];
-	if (total <= 12) return [3, 4];
-	if (total <= 16) return [4, 4];
-	if (total <= 20) return [4, 5];
+	if (total <= 8) {
+		return [2, 4];
+	}
+	if (total <= 12) {
+		return [3, 4];
+	}
+	if (total <= 16) {
+		return [4, 4];
+	}
+	if (total <= 20) {
+		return [4, 5];
+	}
 	return [5, 5];
 }

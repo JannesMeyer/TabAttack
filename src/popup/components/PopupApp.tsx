@@ -1,17 +1,18 @@
-import * as stylex from '@stylexjs/stylex';
 import React from 'react';
 import { useSnapshot } from 'valtio';
 
 import { DndProvider } from '../../lib/dnd';
 import { useTabStore } from '../../lib/TabStoreContext';
 import { useShortcut } from '../../lib/useShortcut';
+import { focusAdjacentControl } from '../../util/focusAdjacentControl';
 import { actionType } from '../popup';
-import { focusAdjacentControl } from '../util/focusAdjacentControl';
 import { ScrollToActive } from './ScrollToActive';
 import { SearchResults } from './SearchResults';
 import { TabContextMenuProvider, useTabContextMenu } from './TabContextMenuContext';
 import { TabOverlayMenu } from './TabOverlayMenu';
 import { Window } from './Window';
+
+import styles from './PopupApp.module.css';
 
 export function PopupApp() {
 	return (
@@ -74,7 +75,7 @@ function PopupAppContent() {
 		() => {
 			const id = asNumber(getData(document.activeElement)?.tab);
 			if (id != null) {
-				chrome.tabs.remove(id);
+				void chrome.tabs.remove(id);
 				return true;
 			}
 		},
@@ -91,9 +92,9 @@ function PopupAppContent() {
 	);
 	return (
 		<>
-			<div {...stylex.props(styles.search)}>
+			<div className={styles.search}>
 				<input
-					{...stylex.props(styles.input)}
+					className={styles.input}
 					tabIndex={1}
 					type={'search'}
 					placeholder={'Search tabs'}
@@ -152,32 +153,3 @@ function focus(selector: string) {
 	el.focus();
 	return true;
 }
-
-const styles = stylex.create({
-	search: {
-		position: 'relative',
-		'::after': {
-			pointerEvents: 'none',
-			content: "''",
-			backgroundColor: 'color-mix(in srgb, currentColor 54%, transparent)',
-			display: 'block',
-			mask: "url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M11.354,10.646l-0.707.707L7.295,8A4.483,4.483,0,1,1,9,4.5,4.458,4.458,0,0,1,8,7.295ZM4.5,1A3.5,3.5,0,1,0,8,4.5,3.5,3.5,0,0,0,4.5,1Z'/></svg>\")\n\t\tno-repeat",
-			width: '12px',
-			height: '12px',
-			position: 'absolute',
-			top: '50%',
-			transform: 'translate(12px, -50%)',
-		},
-	},
-	input: {
-		width: '100%',
-		paddingLeft: '32px',
-		outline: { default: 'none', ':focus-visible': { default: 'none', '@media (min-width: 500px)': '1px solid var(--accent-color)' } },
-		lineHeight: '3.5',
-		font: 'inherit',
-		color: 'inherit',
-		backgroundColor: 'transparent',
-		borderStyle: 'none',
-		'::placeholder': { color: 'color-mix(in srgb, currentColor 54%, transparent)' },
-	},
-});

@@ -18,7 +18,9 @@ function decompressMozLz4(buffer) {
 		let literalLen = token >> 4;
 		if (literalLen === 15) {
 			let b;
-			while ((b = src[sPos++]) === 255) literalLen += 255;
+			while ((b = src[sPos++]) === 255) {
+				literalLen += 255;
+			}
 			literalLen += b;
 		}
 
@@ -26,13 +28,17 @@ function decompressMozLz4(buffer) {
 			dst[dPos++] = src[sPos++];
 		}
 
-		if (dPos >= uncompressedSize || sPos >= src.length) break;
+		if (dPos >= uncompressedSize || sPos >= src.length) {
+			break;
+		}
 
 		const offset = src[sPos++] | (src[sPos++] << 8);
 		let matchLen = (token & 0x0f) + 4;
 		if (matchLen === 19) {
 			let b;
-			while ((b = src[sPos++]) === 255) matchLen += 255;
+			while ((b = src[sPos++]) === 255) {
+				matchLen += 255;
+			}
 			matchLen += b;
 		}
 
@@ -53,19 +59,27 @@ function findSessionFile() {
 	try {
 		const ini = fs.readFileSync(path.join(firefoxDir, 'profiles.ini'), 'utf8');
 		for (const section of ini.split(/^\[/m)) {
-			if (!/^Profile\d+\]\s*$/m.test(section.split('\n', 1)[0])) continue;
+			if (!/^Profile\d+\]\s*$/m.test(section.split('\n', 1)[0])) {
+				continue;
+			}
 			const profile = /^Path=(.+)$/m.exec(section)?.[1].trim();
-			if (profile) profilePaths.add(path.resolve(firefoxDir, profile));
+			if (profile) {
+				profilePaths.add(path.resolve(firefoxDir, profile));
+			}
 		}
 	} catch (error) {
-		if (!['ENOENT', 'EACCES', 'EPERM'].includes(error.code)) throw error;
+		if (!['ENOENT', 'EACCES', 'EPERM'].includes(error.code)) {
+			throw error;
+		}
 	}
 
 	function* candidates() {
 		yield* profilePaths;
 		for (const name of fs.readdirSync(baseDir)) {
 			const candidate = path.join(baseDir, name);
-			if (!profilePaths.has(candidate)) yield candidate;
+			if (!profilePaths.has(candidate)) {
+				yield candidate;
+			}
 		}
 	}
 	for (const profilePath of candidates()) {
@@ -114,7 +128,9 @@ function main() {
 try {
 	main();
 } catch (error) {
-	if (!['EPERM', 'EACCES'].includes(error.code)) throw error;
+	if (!['EPERM', 'EACCES'].includes(error.code)) {
+		throw error;
+	}
 	console.error(`Firefox session access denied: ${error.path}`);
 	console.error('Pass the path to a readable copy: node theme/get_firefox_tabs.js /path/to/recovery.jsonlz4');
 	process.exitCode = 1;

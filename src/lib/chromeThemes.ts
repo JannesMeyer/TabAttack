@@ -143,7 +143,9 @@ function generatePalettes(seedHex: string, variant: Variant): DynamicPalettes {
  */
 function getAdjustedChroma(sourceHue: number, huesToChromas: readonly (readonly [number, number])[]): number {
 	for (const [hue, chroma] of huesToChromas) {
-		if (sourceHue <= hue) return chroma;
+		if (sourceHue <= hue) {
+			return chroma;
+		}
 	}
 	return huesToChromas[0]![1];
 }

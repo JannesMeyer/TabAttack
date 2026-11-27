@@ -7,39 +7,34 @@
 	"repository": "https://github.com/JannesMeyer/TabAttack",
 	"type": "module",
 	"scripts": {
-		"test": "vp test",
-		"check": "vp check && tsc",
-		"check:fix": "vp check --fix",
-		"bundle": "vp build",
 		"start": "NODE_ENV=development vp build --watch --mode development",
-		"build:firefox": "rm -rf firefox.xpi dist && git restore dist && NODE_ENV=production pnpm run bundle && TARGET=firefox node src/manifest.ts && cd dist && bestzip ../firefox.xpi *",
-		"build:chrome": "rm -rf chrome.zip dist && git restore dist && NODE_ENV=production pnpm run bundle && TARGET=chrome node src/manifest.ts && cd dist && bestzip ../chrome.zip *",
-		"build:safari": "rm -rf safari.zip dist && git restore dist && NODE_ENV=production pnpm run bundle && TARGET=safari node src/manifest.ts && cd dist && bestzip ../safari.zip *"
+		"build:firefox": "rm -rf firefox.xpi dist && git restore dist && NODE_ENV=production vp build && TARGET=firefox node src/manifest.ts && cd dist && bestzip ../firefox.xpi *",
+		"build:chrome": "rm -rf chrome.zip dist && git restore dist && NODE_ENV=production vp build && TARGET=chrome node src/manifest.ts && cd dist && bestzip ../chrome.zip *",
+		"build:safari": "rm -rf safari.zip dist && git restore dist && NODE_ENV=production vp build && TARGET=safari node src/manifest.ts && cd dist && bestzip ../safari.zip *"
 	},
 	"dependencies": {
 		"@material/material-color-utilities": "0.4.0",
-		"@stylexjs/stylex": "^0.19.2",
-		"colord": "2.14.0",
 		"fuse.js": "7.5.0",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
 		"valtio": "2.3.2"
 	},
 	"devDependencies": {
-		"@stylexjs/unplugin": "^0.19.2",
-		"@types/chrome": "0.3.7",
+		"@types/chrome": "0.3.8",
 		"@types/firefox-webext-browser": "143.0.1",
-		"@types/node": "26.6.6",
-		"@types/react": "19.3.0",
+		"@types/node": "26.6.11",
+		"@types/react": "19.3.3",
 		"@types/react-dom": "19.3.0",
 		"bestzip": "4.0.4",
+		"colord": "2.14.1",
 		"typescript": "7.0.2",
 		"vite": "catalog:",
+		"vite-css-modules": "1.16.1",
 		"vite-plus": "catalog:"
 	},
 	"engines": {
 		"node": ">=24.15.0",
 		"pnpm": ">=12"
 	},
-	"packageManager": "pnpm@12.21.0"
+	"packageManager": "pnpm@12.23.0"
 }

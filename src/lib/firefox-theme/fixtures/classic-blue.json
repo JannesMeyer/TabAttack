@@ -1,0 +1,324 @@
+{
+  "manifest_version": 2,
+  "name": "Blue",
+  "version": "1.0",
+  "theme": {
+    "properties": {
+      "color_scheme": "light"
+    },
+    "colors": {
+      "icons": [
+        0,
+        83,
+        203
+      ],
+      "icons_attention": [
+        0,
+        83,
+        203
+      ],
+      "tab_background_text": [
+        0,
+        49,
+        126
+      ],
+      "tab_text": [
+        0,
+        83,
+        203
+      ],
+      "tab_selected": [
+        255,
+        255,
+        255
+      ],
+      "tab_line": [
+        96,
+        173,
+        255
+      ],
+      "tab_loading": [
+        4,
+        35,
+        86
+      ],
+      "frame": [
+        171,
+        223,
+        255
+      ],
+      "frame_inactive": [
+        171,
+        223,
+        255
+      ],
+      "popup": [
+        255,
+        255,
+        255
+      ],
+      "popup_text": [
+        0,
+        83,
+        203
+      ],
+      "popup_border": [
+        63,
+        148,
+        255
+      ],
+      "popup_highlight": [
+        171,
+        223,
+        255
+      ],
+      "popup_highlight_text": [
+        8,
+        21,
+        44
+      ],
+      "toolbar": [
+        226,
+        247,
+        255
+      ],
+      "toolbar_text": [
+        0,
+        83,
+        203
+      ],
+      "toolbar_field": [
+        255,
+        255,
+        255
+      ],
+      "toolbar_field_border": [
+        96,
+        173,
+        255
+      ],
+      "toolbar_field_border_focus": [
+        0,
+        98,
+        250
+      ],
+      "toolbar_field_focus": [
+        255,
+        255,
+        255
+      ],
+      "toolbar_field_text": [
+        0,
+        83,
+        203
+      ],
+      "toolbar_top_separator": [
+        96,
+        173,
+        255
+      ],
+      "toolbar_bottom_separator": [
+        96,
+        173,
+        255
+      ],
+      "ntp_background": [
+        226,
+        247,
+        255
+      ],
+      "ntp_card_background": [
+        255,
+        255,
+        255
+      ],
+      "ntp_text": [
+        4,
+        35,
+        86
+      ],
+      "sidebar": [
+        255,
+        255,
+        255
+      ],
+      "sidebar_border": [
+        63,
+        148,
+        255
+      ],
+      "sidebar_text": [
+        0,
+        83,
+        203
+      ],
+      "sidebar_highlight": [
+        171,
+        223,
+        255
+      ]
+    }
+  },
+  "dark_theme": {
+    "properties": {
+      "color_scheme": "dark"
+    },
+    "colors": {
+      "icons": [
+        132,
+        198,
+        255
+      ],
+      "icons_attention": [
+        132,
+        198,
+        255
+      ],
+      "tab_background_text": [
+        171,
+        223,
+        255
+      ],
+      "tab_text": [
+        226,
+        247,
+        255
+      ],
+      "tab_selected": [
+        0,
+        49,
+        126
+      ],
+      "tab_line": [
+        0,
+        65,
+        164
+      ],
+      "tab_loading": [
+        171,
+        223,
+        255
+      ],
+      "frame": [
+        8,
+        21,
+        44
+      ],
+      "frame_inactive": [
+        8,
+        21,
+        44
+      ],
+      "popup": [
+        22,
+        22,
+        22
+      ],
+      "popup_text": [
+        132,
+        198,
+        255
+      ],
+      "popup_border": [
+        0,
+        65,
+        164
+      ],
+      "popup_highlight": [
+        0,
+        65,
+        164
+      ],
+      "popup_highlight_text": [
+        226,
+        247,
+        255
+      ],
+      "toolbar": [
+        4,
+        35,
+        86
+      ],
+      "toolbar_text": [
+        171,
+        223,
+        255
+      ],
+      "toolbar_field": [
+        22,
+        22,
+        22
+      ],
+      "toolbar_field_border": [
+        0,
+        49,
+        126
+      ],
+      "toolbar_field_border_focus": [
+        21,
+        122,
+        255
+      ],
+      "toolbar_field_focus": [
+        22,
+        22,
+        22
+      ],
+      "toolbar_field_text": [
+        132,
+        198,
+        255
+      ],
+      "toolbar_top_separator": [
+        0,
+        49,
+        126
+      ],
+      "toolbar_bottom_separator": [
+        0,
+        49,
+        126
+      ],
+      "ntp_background": [
+        4,
+        35,
+        86
+      ],
+      "ntp_card_background": [
+        22,
+        22,
+        22
+      ],
+      "ntp_text": [
+        171,
+        223,
+        255
+      ],
+      "sidebar": [
+        22,
+        22,
+        22
+      ],
+      "sidebar_border": [
+        0,
+        65,
+        164
+      ],
+      "sidebar_text": [
+        132,
+        198,
+        255
+      ],
+      "sidebar_highlight": [
+        0,
+        65,
+        164
+      ]
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{4223a94a-d3f9-40e9-95dd-99aca80ea04b}"
+    }
+  }
+}

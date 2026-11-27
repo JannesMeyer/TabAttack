@@ -13,9 +13,7 @@ chrome.tabs.onRemoved.addListener(tabId => toggleTabSelection(tabId, false));
 export const actionType = (new URLSearchParams(location.search).get('t') as ActionType) || 'default';
 
 const html = document.documentElement;
-if (actionType === 'default' || actionType === 'popup') {
-	html.dataset.action = actionType;
-}
+html.dataset.action = actionType;
 
 const store = new TabStore();
 
@@ -30,7 +28,7 @@ addEventListener('DOMContentLoaded', () => {
 });
 
 // TODO: Load custom CSS from localStorage
-const theme = new Theme(actionType);
+const theme = new Theme();
 subscribe(theme.colors, () => {
 	for (const [key, value] of Object.entries(theme.colors)) {
 		html.style.setProperty('--' + key.replaceAll('_', '-'), value);

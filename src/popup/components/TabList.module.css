@@ -1,0 +1,5 @@
+.list {
+	overflow-y: auto;
+	overflow-x: clip;
+	contain: layout;
+}

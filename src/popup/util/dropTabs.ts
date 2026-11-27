@@ -22,12 +22,16 @@ export function dropTabs(
 			})
 		: -1;
 	const index = targetIndex === -1 ? fallbackIndex : targetIndex;
-	if (index === -1) return;
+	if (index === -1) {
+		return;
+	}
 
 	const isNoOp = targetIndex !== -1 && sourceWindowId === windowId && tabIds.every((id, offset) => order[index + offset] === id);
 	if (!isNoOp) {
-		chrome.tabs.move(tabIds, { windowId, index });
+		void chrome.tabs.move(tabIds, { windowId, index });
 	}
 	clearSelection();
-	if (isNoOp) return 'complete';
+	if (isNoOp) {
+		return 'complete';
+	}
 }

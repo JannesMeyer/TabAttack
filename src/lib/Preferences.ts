@@ -34,8 +34,10 @@ export default class Preferences<T extends Record<string, any>> {
 		subscribe(
 			this.values,
 			() => {
-				if (this.isUpdatingFromStorage) return;
-				this.area.set({ ...this.values });
+				if (this.isUpdatingFromStorage) {
+					return;
+				}
+				void this.area.set({ ...this.values });
 			},
 			true,
 		);

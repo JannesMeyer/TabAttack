@@ -1,0 +1,18 @@
+.tabDragGhost {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 10px;
+	background-color: var(--accent-color);
+	color: var(--accent-color-text);
+	border-radius: 8px;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+	border-width: 1px;
+	border-style: solid;
+	border-color: color-mix(in srgb, currentColor 15%, transparent);
+	position: fixed;
+	top: -9999px;
+	left: -9999px;
+	pointer-events: none;
+	z-index: 99999;
+}

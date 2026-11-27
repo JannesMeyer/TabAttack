@@ -3,7 +3,6 @@
 		"rootDir": ".",
 		"jsx": "react",
 		"noEmit": true,
-		// The StyleX build plugin also declares optional bundler integrations.
 		"skipLibCheck": true,
 		"moduleResolution": "bundler",
 		"module": "preserve",

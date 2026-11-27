@@ -1,0 +1,84 @@
+.row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 10px;
+	cursor: default;
+	width: 100%;
+	background-color: transparent;
+	border: 0;
+	border-radius: 9px;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+
+	&:hover {
+		background-color: color-mix(in srgb, currentColor 11%, transparent);
+
+		.buttons {
+			opacity: 1;
+			pointer-events: auto;
+		}
+	}
+}
+
+.active,
+.active:hover {
+	background-color: color-mix(in srgb, var(--accent-color) 18%, transparent);
+}
+
+.selected {
+	outline: 1px solid var(--accent-color);
+	outline-offset: -1px;
+}
+
+.row:focus-visible {
+	background-color: var(--accent-color);
+	color: var(--accent-color-text);
+	outline: 1px solid currentColor;
+	outline-offset: -2px;
+}
+
+.discarded .title,
+.discarded .favicon {
+	opacity: 0.72;
+}
+
+.favicon {
+	pointer-events: none;
+	flex-shrink: 0;
+	display: block;
+	width: 16px;
+	height: 16px;
+}
+
+.title {
+	pointer-events: none;
+	flex: 1;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.windowIndicator,
+.audibleToggle {
+	pointer-events: none;
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+}
+
+.windowIndicator {
+	opacity: 0.55;
+}
+
+.buttons {
+	position: absolute;
+	inset-inline-end: 16px;
+	top: 50%;
+	transform: translateY(-50%);
+	opacity: 0;
+	pointer-events: none;
+}

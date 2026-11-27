@@ -1,0 +1,137 @@
+.tabOverlayHeader {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 10px;
+	min-width: 0;
+	width: 100%;
+	border-style: none;
+	border-radius: 6px;
+	font: inherit;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+	user-select: none;
+	transition:
+		background-color 80ms ease,
+		color 80ms ease;
+	background-color: transparent;
+}
+
+.tabOverlayHeader:is(:hover, :focus-visible) {
+	color: var(--accent-color-text);
+	background-color: var(--accent-color);
+	outline: none;
+}
+
+.tabOverlayHeaderText {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.url {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 11px;
+	opacity: 0.6;
+}
+
+.tabOverlayHeader:is(:hover, :focus-visible) .url {
+	opacity: 0.85;
+}
+
+.tabOverlayItem {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+	padding: 8px 12px;
+	border-radius: 6px;
+	border-style: none;
+	font: inherit;
+	font-size: 13px;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+	user-select: none;
+	transition:
+		background-color 80ms ease,
+		color 80ms ease;
+	background-color: transparent;
+}
+
+.tabOverlayItem:is(:hover, :focus-visible) {
+	color: var(--accent-color-text);
+	background-color: var(--accent-color);
+	outline: none;
+}
+
+.tabOverlaySubmenuHeader {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 6px 6px;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+	border-bottom-color: color-mix(in srgb, currentColor 12%, transparent);
+	margin-bottom: 4px;
+}
+
+.tabOverlayBackBtn {
+	border-style: none;
+	padding: 4px 6px;
+	border-radius: 4px;
+	font: inherit;
+	font-size: 12px;
+	color: inherit;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	opacity: 0.8;
+	background-color: transparent;
+}
+
+.tabOverlayBackBtn:is(:hover, :focus-visible) {
+	opacity: 1;
+	background-color: hsla(0, 0%, 50%, 0.15);
+	outline: none;
+}
+
+.submenuArrow {
+	opacity: 0.5;
+	font-size: 11px;
+}
+
+.windowTitle {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 200px;
+}
+
+.tabCount {
+	opacity: 0.5;
+	font-size: 11px;
+	flex-shrink: 0;
+}
+
+.favicon {
+	width: 32px;
+	height: 32px;
+	flex-shrink: 0;
+	display: block;
+}
+
+.title {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-weight: 600;
+	font-size: 13px;
+}

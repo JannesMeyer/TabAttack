@@ -10,8 +10,12 @@ export function resolveLightDark(color: string, isDark = prefersDark?.matches ??
 		if (level === 0 && c === ',') {
 			return (isDark ? inner.slice(i + 1) : inner.slice(0, i)).trim();
 		}
-		if (c === '(') level++;
-		if (c === ')') level--;
+		if (c === '(') {
+			level++;
+		}
+		if (c === ')') {
+			level--;
+		}
 	}
 	return color;
 }

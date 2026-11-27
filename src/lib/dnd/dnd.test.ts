@@ -61,9 +61,13 @@ describe('dnd library', () => {
 		expect(last.element.dataset.shift).not.toBe('up');
 
 		manager.endDrag();
-		for (const frame of frames) frame(0);
+		for (const frame of frames) {
+			frame(0);
+		}
 		vi.runAllTimers();
-		for (const { element } of tabs) expect(Object.keys(element.dataset)).toEqual(['tab']);
+		for (const { element } of tabs) {
+			expect(Object.keys(element.dataset)).toEqual(['tab']);
+		}
 	});
 
 	test('keeps a cross-window preview until the target window finishes the drop', () => {
@@ -74,7 +78,9 @@ describe('dnd library', () => {
 		transfer.setData(MIME_TYPE, JSON.stringify(payload));
 		manager.previewTab({ currentTarget: second.element, clientY: 130 }, { id: 3, windowId: 1 });
 		expect(first.element.dataset).toEqual({ tab: '4' });
-		for (const tab of [second, third, last]) expect(tab.element.dataset.shift).toBe('down');
+		for (const tab of [second, third, last]) {
+			expect(tab.element.dataset.shift).toBe('down');
+		}
 
 		const onDrop = vi.fn();
 		manager.drop(transfer, onDrop);
@@ -83,8 +89,12 @@ describe('dnd library', () => {
 		expect(second.element.dataset.shift).toBe('down');
 		manager.finishDrop();
 		expect(second.element.dataset).toEqual({ tab: '3', noTransition: '' });
-		for (const frame of frames) frame(0);
-		for (const { element } of tabs) expect(Object.keys(element.dataset)).toEqual(['tab']);
+		for (const frame of frames) {
+			frame(0);
+		}
+		for (const { element } of tabs) {
+			expect(Object.keys(element.dataset)).toEqual(['tab']);
+		}
 		expect(vi.getTimerCount()).toBe(0);
 	});
 

@@ -20,14 +20,16 @@ if (typeof devicePixelRatio !== 'undefined') {
 
 	function render() {
 		for (const [id, { type }] of store.state.windows.entries()) {
-			if (type !== 'normal') continue;
+			if (type !== 'normal') {
+				continue;
+			}
 			const count = store.state.tabOrder.get(id)?.length ?? 0;
 
 			const imageData: Record<number, ImageData> = {};
 			for (const { size, icon } of icons) {
 				imageData[size] = icon.render(count);
 			}
-			browser.action.setIcon({ windowId: id, imageData });
+			void browser.action.setIcon({ windowId: id, imageData });
 		}
 	}
 }

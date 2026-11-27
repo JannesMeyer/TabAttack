@@ -4,6 +4,9 @@
 	"oxc.disableNestedConfig": true,
 	"oxc.fmt.disableNestedConfig": true,
 	"editor.formatOnSave": true,
+	"files.exclude": {
+		"**/*.css.d.ts": true
+	},
 	"[javascript]": {
 		"editor.defaultFormatter": "oxc.oxc-vscode"
 	},

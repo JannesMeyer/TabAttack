@@ -56,7 +56,9 @@ export function useDraggable({
 				ev.preventDefault();
 				return;
 			}
-			if (disabled) return;
+			if (disabled) {
+				return;
+			}
 			const tabIds = getDragTabIds();
 			onDragStartCallback?.(tabIds);
 
@@ -67,7 +69,9 @@ export function useDraggable({
 
 	const handleDragEnd = useCallback(
 		(ev: React.DragEvent<HTMLElement>) => {
-			if (disabled) return;
+			if (disabled) {
+				return;
+			}
 			const isCancelled = ev.dataTransfer.dropEffect === 'none';
 			manager.endDrag();
 
