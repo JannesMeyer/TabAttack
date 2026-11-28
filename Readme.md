@@ -5,40 +5,40 @@
 Get the extension here:
 
 - [Firefox](https://addons.mozilla.org/firefox/addon/tabattack/)
-- [Chrome](https://chrome.google.com/webstore/detail/tabattack/ginflokhdahakklidfjlogllkkhokidj) (Temporarily unavailable while the Manifest v3 version is awaiting approval)
+- [Chrome](https://chrome.google.com/webstore/detail/tabattack/ginflokhdahakklidfjlogllkkhokidj)
 
 ## Building
 
 Install the dependencies:
 
-```bash
-pnpm install
+```sh
+vp install
 ```
 
 Rebuild the extension in `dist` as you edit:
 
-```bash
-pnpm start
+```sh
+vpr start
 ```
 
 Build for Firefox:
 
-```bash
-pnpm run build:firefox
+```sh
+vpr build:firefox
 ```
 
 ## Debugging with React DevTools
 
 Install:
 
-```bash
-pnpm add -g electron react-devtools
+```sh
+npm install -g electron react-devtools
 ```
 
 Launch React DevTools:
 
 ```sh
-electron $(pnpm root -g)/react-devtools/app
+electron $(npm root -g)/react-devtools/app
 ```
 
 Insert the script tag on the page you want to debug:
@@ -47,11 +47,13 @@ Insert the script tag on the page you want to debug:
 <script src="http://localhost:8097"></script>
 ```
 
-Temporarily allow connections in CSP (manifest.json) and rebuild the manifest for your current browser with the appropriate `pnpm run build:` command.
+Temporarily allow connections (`content_security_policy` in manifest.json).
+
+Rebuild the manifest with the appropriate `vpr build:` command.
 
 ## Firefox keyboard shortcuts
 
-To override builtin Firefox shortcuts such as ⌘S or ⌘P you have to clear them via `about:keyboard` first.
+To override builtin Firefox shortcuts such as ⌘S or ⌘P you have to clear them in `about:keyboard` first.
 
 ## Acknowledgments
 

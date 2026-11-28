@@ -1,5 +1,5 @@
 patchedDependencies:
-  '@types/chrome@0.3.8': patches/@types%2Fchrome@0.3.8.patch
+  '@types/chrome@0.3.9': patches/@types%2Fchrome@0.3.9.patch
 
 allowBuilds:
   dprint: true

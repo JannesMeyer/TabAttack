@@ -3,7 +3,7 @@ import { useCallback, useRef } from 'react';
 
 import { useDndManager } from './DndContext';
 
-export interface UseDraggableOptions {
+interface UseDraggableOptions {
 	windowId: number;
 	url?: string;
 	disabled?: boolean;
@@ -12,7 +12,7 @@ export interface UseDraggableOptions {
 	onTearOff?: (tabIds: number[]) => void;
 }
 
-export interface UseDraggableReturn {
+interface UseDraggableReturn {
 	draggable: boolean;
 	onClickCapture: (ev: React.MouseEvent<HTMLElement>) => void;
 	onPointerDownCapture: (ev: React.PointerEvent<HTMLElement>) => void;

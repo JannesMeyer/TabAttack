@@ -5,7 +5,7 @@ import { MIME_TYPE } from './constants';
 import { useDndManager } from './DndContext';
 import type { ActiveDropTarget, TabDragPayload } from './types';
 
-export interface UseDroppableOptions {
+interface UseDroppableOptions {
 	/** Omit for a window container. */
 	tab?: { id: number; windowId: number };
 	disabled?: boolean;

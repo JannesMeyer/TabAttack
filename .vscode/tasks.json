@@ -2,6 +2,16 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
+			"label": "TypeScript",
+			"type": "process",
+			"command": "${workspaceFolder}/node_modules/.bin/tsc",
+			"args": ["--watch"],
+			"group": "build",
+			"isBackground": true,
+			"runOptions": { "runOn": "folderOpen" },
+			"problemMatcher": ["$tsc-watch"]
+		},
+		{
 			"label": "Build",
 			"type": "npm",
 			"script": "start",

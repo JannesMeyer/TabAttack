@@ -20,7 +20,7 @@
 		"valtio": "2.3.2"
 	},
 	"devDependencies": {
-		"@types/chrome": "0.3.8",
+		"@types/chrome": "0.3.9",
 		"@types/firefox-webext-browser": "143.0.1",
 		"@types/node": "26.6.11",
 		"@types/react": "19.3.3",
